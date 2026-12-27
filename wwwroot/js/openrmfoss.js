@@ -2834,7 +2834,7 @@ async function getComplianceBySystem() {
 		}});
 		if (response.ok) {
 			var data = await response.json()
-			if (data.result.length > 0) {
+			if (data.length > 0) {
 				var table = $('#tblCompliance').DataTable();
 				table.clear().draw();
 				var checklists = '';
@@ -2844,7 +2844,7 @@ async function getComplianceBySystem() {
 				var complianceSummary = "";
 				var overallStatus = "";
 				var statusName = "";
-				for (const item of data.result) {
+				for (const item of data) {
 					recordNum++;
 					checklists = '';
 					overallStatus = '';
@@ -2864,7 +2864,7 @@ async function getComplianceBySystem() {
 							checklists += '<a href="/single-checklist.html?id=';
 							checklists += record.artifactId + '&ctrl=' + item.control + '" title="View the Checklist Details" target="' + record.artifactId + '">'; 
 							checklists += '<span class="' + getComplianceTextClassName(record.status) + '">' + record.title + '</span></a>';
-							overallStatus = '<span class="' + getComplianceTextClassName(record.status) + '">' + getStatusName(record.status); + '</span></a>';
+							overallStatus = '<span class="' + getComplianceTextClassName(record.status) + '">' + getStatusName(record.status) + '</span>';
 							table.row.add( [recordNum, item.control, item.title, checklists, overallStatus] ).draw();
 						}
 					} else {
