@@ -1306,6 +1306,8 @@ async function getChecklistData(id, template) {
             $("#checklistWebOrDBSite").html("<b>Site:</b> " + data.checklist.asset.weB_DB_SITE);
         if (data.checklist.asset.weB_DB_INSTANCE)
             $("#checklistWebOrDBInstance").html("<b>Instance:</b> " + data.checklist.asset.weB_DB_INSTANCE);
+		if (data.checklist.asset.targeT_COMMENT)
+			$("#checklistTargetComment").html("<b>Target Comment:</b> " + data.checklist.asset.targeT_COMMENT);
 
 		$("#divMessaging").html("");
 		if (!template)
@@ -1332,6 +1334,7 @@ async function getChecklistData(id, template) {
 		$("#frmChecklistAssetType").val(data.checklist.asset.asseT_TYPE);
 		$("#frmChecklistRole").val(data.checklist.asset.role);
 		$("#frmChecklistMarking").val(data.checklist.asset.marking);
+		$("#frmChecklistTargetComments").val(data.checklist.asset.targeT_COMMENT);
 		$("#frmChecklistHostIP").val(data.checklist.asset.hosT_IP);
 		$("#frmChecklistHostMAC").val(data.checklist.asset.hosT_MAC);
 		if (data.checklist.asset.weB_OR_DATABASE && data.checklist.asset.weB_OR_DATABASE == "true")
@@ -1678,6 +1681,7 @@ function updateSingleChecklist(id) {
 	formData.append("webdatabasesite",htmlEscape($("#frmChecklistWebOrDBSite").val()));
 	formData.append("webdatabaseinstance",htmlEscape($("#frmChecklistWebOrDBInstance").val()));
 	formData.append("marking",htmlEscape($("#frmChecklistMarking").val()));
+	formData.append("targetcomment",htmlEscape($("#frmChecklistTargetComments").val()));
 
 	$.ajax({
 		url : url,
@@ -2439,21 +2443,46 @@ async function getSystemChecklistReport() {
 		table.clear().draw();
 
 		$("#checklistSystem").html("<b>System:</b> " + data.systemTitle);
-		$("#checklistHost").html("<b>Host:</b> " + data.checklist.asset.hosT_NAME);
-		$("#checklistFQDN").html("<b>FQDN:</b> " + data.checklist.asset.hosT_FQDN);
-		$("#checklistTechArea").html("<b>Tech Area:</b> " + data.checklist.asset.tecH_AREA);
-		$("#checklistAssetType").html("<b>Asset Type:</b> " + data.checklist.asset.asseT_TYPE);
-		$("#checklistRole").html("<b>Role:</b> " + data.checklist.asset.role);
+		if (data.checklist.asset.hosT_NAME)
+			$("#checklistHost").html("<b>Host:</b> " + data.checklist.asset.hosT_NAME);
+		else
+			$("#checklistHost").html("<b>Host:</b> ");
+		if (data.checklist.asset.hosT_FQDN)
+			$("#checklistFQDN").html("<b>FQDN:</b> " + data.checklist.asset.hosT_FQDN);
+		else
+			$("#checklistFQDN").html("<b>FQDN:</b> ");
+		if (data.checklist.asset.tecH_AREA)
+			$("#checklistTechArea").html("<b>Tech Area:</b> " + data.checklist.asset.tecH_AREA);
+		else
+			$("#checklistTechArea").html("<b>Tech Area:</b> ");
+		if (data.checklist.asset.asseT_TYPE)
+			$("#checklistAssetType").html("<b>Asset Type:</b> " + data.checklist.asset.asseT_TYPE);
+		else
+			$("#checklistAssetType").html("<b>Asset Type:</b> ");
+		if (data.checklist.asset.role)
+			$("#checklistRole").html("<b>Role:</b> " + data.checklist.asset.role);
+		else
+			$("#checklistRole").html("<b>Role:</b> ");
 		if (data.tags)
 			$("#checklistTags").html("<b>Tags:</b> " + data.tags.toString().replace(/\,/g, ", "));
 		else 
 			$("#checklistTags").html("<b>Tags:</b> ");
 		if (data.checklist.asset.weB_OR_DATABASE)
 			$("#checklistWebOrDB").html("<b>Web/Application/Database:</b> " + data.checklist.asset.weB_OR_DATABASE);
+		else
+			$("#checklistWebOrDB").html("<b>Web/Application/Database:</b> ");
 		if (data.checklist.asset.weB_DB_SITE)
 			$("#checklistWebOrDBSite").html("<b>Site:</b> " + data.checklist.asset.weB_DB_SITE);
+		else
+			$("#checklistWebOrDBSite").html("<b>Site:</b> ");
 		if (data.checklist.asset.weB_DB_INSTANCE)
 			$("#checklistWebOrDBInstance").html("<b>Instance:</b> " + data.checklist.asset.weB_DB_INSTANCE);
+		else
+			$("#checklistWebOrDBInstance").html("<b>Instance:</b> ");
+		if (data.checklist.asset.targeT_COMMENT)
+			$("#checklistTargetComment").html("<b>Target Comment:</b> " + data.checklist.asset.targeT_COMMENT);
+		else
+			$("#checklistTargetComment").html("<b>Target Comment:</b> ");
 
 		$("#checklistSTIGTitle").html("<b>Title:</b> " + data.checklist.stigs.iSTIG.stiG_INFO.sI_DATA[7].siD_DATA);
 		$("#checklistSTIGReleaseInfo").html("<b>Release:</b> " + data.checklist.stigs.iSTIG.stiG_INFO.sI_DATA[6].siD_DATA);
