@@ -6,9 +6,32 @@ toastr.options.progressBar = true;
 toastr.options.timeOut = 5000;
 toastr.options.extendedTimeOut = 1000;
 
+function sidebarPreferenceKey() {
+	return 'openrmf.sidebar.' + ($(window).width() > 990 ? 'wide' : 'small');
+}
+
+function restoreSidebarPreference() {
+	var preference;
+	try {
+		preference = window.localStorage.getItem(sidebarPreferenceKey());
+	} catch (error) {
+		console.warn('Could not restore the sidebar preference:', error);
+		return;
+	}
+	if (preference === 'collapsed' || preference === 'expanded') {
+		$('#main').toggleClass('enlarged', preference === 'collapsed').addClass('forced');
+	}
+}
+
 $(document).on('click', '#includeNavBarLink .open-left', function () {
 	$('#main').toggleClass('enlarged').addClass('forced');
-	$(this).attr('aria-expanded', !$('#main').hasClass('enlarged'));
+	var collapsed = $('#main').hasClass('enlarged');
+	$(this).attr('aria-expanded', !collapsed);
+	try {
+		window.localStorage.setItem(sidebarPreferenceKey(), collapsed ? 'collapsed' : 'expanded');
+	} catch (error) {
+		console.warn('Could not save the sidebar preference:', error);
+	}
 });
 
 $(document).on('xhr.dt', function (event, settings, json, xhr) {
@@ -86,6 +109,7 @@ function startFileDownload(content, filename, contentType) {
 }
 
 function setupOpenRMFUI(disableTimers) {
+	restoreSidebarPreference();
 	$("#main").show();
 	new MutationObserver(function () {
 		$('#includeNavBarLink .open-left').attr('aria-expanded', !$('#main').hasClass('enlarged'));
