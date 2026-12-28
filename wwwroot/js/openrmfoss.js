@@ -679,6 +679,7 @@ function updateSystem(systemGroupId){
 				swal("Your System was updated successfully!", "Click OK to continue!", "success")
 				.then((value) => {
 					getSystemRecordBySession();
+					getSystemACASItemsForSystemPackageDashboardBySession();
 					$('#customModal').modal('hide');
 				});
 			},

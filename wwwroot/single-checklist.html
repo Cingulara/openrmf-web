@@ -100,7 +100,8 @@
 										<button type="button" id="btnReturnToChecklistListing"
 											onclick="returnToChecklistListing();"
 											title="Return to the System Package dashboard to list all checklists"
-											class="btn btn-info btn-sm">List All
+											class="btn btn-info btn-sm"><span 
+											class="btn-label"><i class="fa fa-table"></i></span> List All
 											Checklists</button>
 										<button type="button" id="btnUpdateChecklist" style="display: none;"
 											onclick="openChecklistMetadata(); return false;"
@@ -394,7 +395,7 @@
 											<input type="hidden" id="frmVulnID" />
 											<div class="form-group">
 												<label for="frmVulnStatus">Status (required)</label>
-												<select class="form-control select2" id="frmVulnStatus"
+												<select class="form-select select2" id="frmVulnStatus"
 													readonly="readonly" disabled="disabled">
 													<option value="Open">Open</option>
 													<option value="NotAFinding">Not a Finding</option>
@@ -416,7 +417,7 @@
 											</div>
 											<div class="form-group">
 												<label for="frmVulnSecurityOverride">Severity Override</label>
-												<select class="form-control select2" id="frmVulnSecurityOverride"
+												<select class="form-select select2" id="frmVulnSecurityOverride"
 													readonly="readonly" disabled="disabled">
 													<option value="">Choose one...</option>
 													<option value="high">CAT I / High</option>
@@ -610,7 +611,7 @@
 				<div class="modal-body">
 					<div class="form-group" id="divfrmChecklistSystem">
 						<label for="frmChecklistSystem">System Name (required)</label>
-						<select class="form-control select2" id="frmChecklistSystem">
+						<select class="form-select select2" id="frmChecklistSystem">
 							<option value="">Choose one...</option>
 						</select>
 						<small id="titleHelp" class="form-text text-muted">Select the system package this checklist
@@ -654,7 +655,7 @@
 					</div>
 					<div class="form-group">
 						<label for="frmChecklistTechArea">Technology Area</label>
-						<select class="form-control select2" id="frmChecklistTechArea" aria-describedby="titleTechArea">
+						<select class="form-select select2" id="frmChecklistTechArea" aria-describedby="titleTechArea">
 							<option value="">Choose one...</option>
 							<option value="Application Review">Application Review</option>
 							<option value="Boundary Security">Boundary Security</option>
@@ -678,7 +679,7 @@
 					</div>
 					<div class="form-group">
 						<label for="frmChecklistAssetType">Asset Type</label>
-						<select class="form-control select2" id="frmChecklistAssetType"
+						<select class="form-select select2" id="frmChecklistAssetType"
 							aria-describedby="titleAssetType">
 							<option value="Computing">Computing</option>
 							<option value="Non-Computing">Non-Computing</option>
@@ -687,7 +688,7 @@
 					</div>
 					<div class="form-group">
 						<label for="frmChecklistRole">Role</label>
-						<select class="form-control select2" id="frmChecklistRole" aria-describedby="titleRole">
+						<select class="form-select select2" id="frmChecklistRole" aria-describedby="titleRole">
 							<option value="None">None</option>
 							<option value="Workstation">Workstation</option>
 							<option value="Member Server">Member Server</option>

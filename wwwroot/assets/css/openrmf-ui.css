@@ -147,6 +147,14 @@ body.adminbody-void {
   --tblr-btn-border-color: var(--tblr-info);
 }
 
+.select2-container--default .select2-selection--multiple {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='oklch%2871.55%25 0 0deg%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  background-position: right 1rem center;
+  background-repeat: no-repeat;
+  background-size: 16px 12px;
+  padding-right: 3rem;
+}
+
 .dropdown-menu {
   border: 1px solid #e6eaf0;
   box-shadow: 0 .5rem 1rem rgba(24, 36, 51, .12);
