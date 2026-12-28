@@ -12,6 +12,7 @@ Please refer to the <a href="https://github.com/Cingulara?tab=projects" target="
 Version 1.15 has the following added features and fixes:
 * Added the ability for CKLB version 3 checklists to upload and download
 * Allow up to 15 CKL/CKLB/SCAP XML in the Upload feature
+* Multi-architecture images for AMD and ARM Linux implementations
 * Fixed a bug on exporting to XLSX when no updates had happened -- was always reading the updated date to use on export
 * Fixed a bug on bulk delete where the # of checklists in a system package was not correct
 * Updated base images for web, code
