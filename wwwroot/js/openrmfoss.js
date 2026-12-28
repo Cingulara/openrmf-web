@@ -32,19 +32,57 @@ function hideLoading() {
 	}
 }
 
-function hideLoadingWhenRequestEnds(request) {
-	var notification = loadingNotification;
+function addDownloadErrorHandlers(request) {
 	request.addEventListener('error', function () {
 		toastr.error("The download could not be completed. Please try again.");
 	});
 	request.addEventListener('timeout', function () {
 		toastr.error("The download timed out. Please try again.");
 	});
+}
+
+function hideLoadingWhenRequestEnds(request) {
+	var notification = loadingNotification;
+	addDownloadErrorHandlers(request);
 	request.addEventListener('loadend', function () {
 		if (loadingNotification === notification) {
 			hideLoading();
 		}
 	});
+}
+
+function startFileDownload(content, filename, contentType) {
+	var objectUrl;
+	try {
+		var blob = new Blob([content], { type: contentType });
+		if (window.navigator.msSaveOrOpenBlob) {
+			if (window.navigator.msSaveBlob(blob, filename) === false) {
+				toastr.error("The download could not be started. Please try again.");
+				return;
+			}
+		} else {
+			var link = document.createElement('a');
+			objectUrl = window.URL.createObjectURL(blob);
+			link.href = objectUrl;
+			link.download = filename;
+			link.style.display = 'none';
+			document.body.appendChild(link);
+			try {
+				link.click();
+			} finally {
+				document.body.removeChild(link);
+			}
+		}
+	} catch (error) {
+		console.error("Could not start the download:", error);
+		toastr.error("The download could not be started. Please try again.");
+		return;
+	} finally {
+		if (objectUrl) {
+			window.setTimeout(function () { window.URL.revokeObjectURL(objectUrl); }, 60000);
+		}
+	}
+	toastr.success("Your download has started.");
 }
 
 function setupOpenRMFUI(disableTimers) {
@@ -783,24 +821,11 @@ async function exportNessusXML(systemGroupId, summaryView) {
 	request.responseType = 'blob';	
 	request.onload = function(e) {
 		if (this.status === 200) {
-			var blob = this.response;
-			if(window.navigator.msSaveOrOpenBlob) {
-				window.navigator.msSaveBlob(blob, fileName);
-			}
-			else{
-				var downloadLink = window.document.createElement('a');
-				var contentTypeHeader = request.getResponseHeader("Content-Type");
-				downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-				if (summaryView)
-					downloadLink.download = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-NessusScanSummary.xlsx";
-				else 
-					downloadLink.download = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-NessusScanSummaryByHost.xlsx";
-				document.body.appendChild(downloadLink);
-				downloadLink.click();
-				document.body.removeChild(downloadLink);
-			}
+			var filename = $.trim($("#frmSystemTitle").val().replace(" ", "-"));
+			filename += summaryView ? "-NessusScanSummary.xlsx" : "-NessusScanSummaryByHost.xlsx";
+			startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
 		} else {
-			alert("There was a problem exporting your report.")
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
 	hideLoadingWhenRequestEnds(request);
@@ -818,25 +843,12 @@ async function exportTestPlan(systemGroupId) {
 	request.responseType = 'blob';	
 	request.onload = function(e) {
 		if (this.status === 200) {
-			var blob = this.response;
-			if(window.navigator.msSaveOrOpenBlob) {
-				window.navigator.msSaveBlob(blob, fileName);
-			}
-			else{
-				var downloadLink = window.document.createElement('a');
-				var contentTypeHeader = request.getResponseHeader("Content-Type");
-				var strDate = "";
-				var d = new Date();
-				strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
-				downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-
-				downloadLink.download = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-TestPlanSummary-" + strDate + ".xlsx";
-				document.body.appendChild(downloadLink);
-				downloadLink.click();
-				document.body.removeChild(downloadLink);
-			}
+			var d = new Date();
+			var strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
+			var filename = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-TestPlanSummary-" + strDate + ".xlsx";
+			startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
 		} else {
-			alert("There was a problem exporting your report.")
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
 	hideLoadingWhenRequestEnds(request);
@@ -854,25 +866,12 @@ async function exportPOAM(systemGroupId) {
 	request.responseType = 'blob';	
 	request.onload = function(e) {
 		if (this.status === 200) {
-			var blob = this.response;
-			if(window.navigator.msSaveOrOpenBlob) {
-				window.navigator.msSaveBlob(blob, fileName);
-			}
-			else{
-				var downloadLink = window.document.createElement('a');
-				var contentTypeHeader = request.getResponseHeader("Content-Type");
-				var strDate = "";
-				var d = new Date();
-				strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
-				downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-
-				downloadLink.download = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-POAM-" + strDate + ".xlsx";
-				document.body.appendChild(downloadLink);
-				downloadLink.click();
-				document.body.removeChild(downloadLink);
-			}
+			var d = new Date();
+			var strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
+			var filename = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-POAM-" + strDate + ".xlsx";
+			startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
 		} else {
-			alert("There was a problem exporting your report.")
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
 	hideLoadingWhenRequestEnds(request);
@@ -1303,19 +1302,8 @@ async function exportChecklistListingXLSX() {
 	
 	request.onload = function(e) {
 		if (this.status === 200) {
-			var blob = this.response;
-			if(window.navigator.msSaveOrOpenBlob) {
-				window.navigator.msSaveBlob(blob, fileName);
-			}
-			else{
-				var downloadLink = window.document.createElement('a');
-				var contentTypeHeader = request.getResponseHeader("Content-Type");
-				downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-				downloadLink.download = $.trim($("#txtSystemName").val()) + "-listing.xlsx";
-				document.body.appendChild(downloadLink);
-				downloadLink.click();
-				document.body.removeChild(downloadLink);
-			}
+			var filename = $.trim($("#txtSystemName").val()) + "-listing.xlsx";
+			startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
 		} else {
 			toastr.error("The download could not be completed. Please try again.");
 		}
@@ -2026,24 +2014,28 @@ async function downloadChecklistFile(id, template, format){
 	var url = readAPI;
 	if (template)
 		url = templateAPI;
+	if (!format)
+		format = 'ckl';
 
-	let response = await fetch(url + "download/" + id + "/?format=" + format, {headers: {
-		'Authorization': 'Bearer ' + keycloak.token
-	}});
-	if (response.ok) {
-		var data = await response.text();
-		var element = document.createElement('a');
-		var title = $.trim($("#checklistTitle").text()) + "." + format;
-		if (format === 'ckl')
-			element.setAttribute('href', 'data:application/xml;charset=utf-8,' + encodeURIComponent(data));
-		else 
-			element.setAttribute('href', 'data:application/json;charset=utf-8,' + encodeURIComponent(data));
-		element.setAttribute('download', $.trim(title.replace(/\s+/g, '_').toLowerCase()));
-		element.style.display = 'none';
-		document.body.appendChild(element);
-		element.click();
-		document.body.removeChild(element);
+	var response;
+	var data;
+	try {
+		response = await fetch(url + "download/" + id + "/?format=" + format, {headers: {
+			'Authorization': 'Bearer ' + keycloak.token
+		}});
+		if (!response.ok) {
+			toastr.error("The download could not be completed. Please try again.");
+			return;
+		}
+		data = await response.text();
+	} catch (error) {
+		console.error("Could not retrieve the checklist:", error);
+		toastr.error("The download could not be completed. Please try again.");
+		return;
 	}
+	var title = $.trim($("#checklistTitle").text()) + "." + format;
+	var contentType = format === 'ckl' ? 'application/xml;charset=utf-8' : 'application/json;charset=utf-8';
+	startFileDownload(data, $.trim(title.replace(/\s+/g, '_').toLowerCase()), contentType);
 }
 
 async function exportChecklistXLSX(id) {
@@ -2067,22 +2059,14 @@ async function exportChecklistXLSX(id) {
 	
 	request.onload = function(e) {
 		if (this.status === 200) {
-			var blob = this.response;
-			if(window.navigator.msSaveOrOpenBlob) {
-				window.navigator.msSaveBlob(blob, fileName);
-			}
-			else{
-				var downloadLink = window.document.createElement('a');
-				var contentTypeHeader = request.getResponseHeader("Content-Type");
-				downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-				downloadLink.download = $.trim($("#checklistTitle").text()) + ".xlsx";
-				document.body.appendChild(downloadLink);
-				downloadLink.click();
-				document.body.removeChild(downloadLink);
-				}
-			}
-		};
-		request.send();
+			var filename = $.trim($("#checklistTitle").text()) + ".xlsx";
+			startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
+		} else {
+			toastr.error("The download could not be completed. Please try again.");
+		}
+	};
+	addDownloadErrorHandlers(request);
+	request.send();
 }
 async function deleteChecklist(id) {
 	if (id && id.length > 10) {
@@ -2992,29 +2976,18 @@ async function getComplianceBySystemExport() {
 		request.responseType = 'blob';	
 		request.onload = function(e) {
 			if (this.status === 200) {
-				var blob = this.response;
-				if(window.navigator.msSaveOrOpenBlob) {
-					window.navigator.msSaveBlob(blob, fileName);
-				}
-				else{
-					var downloadLink = window.document.createElement('a');
-					var contentTypeHeader = request.getResponseHeader("Content-Type");
-					var strDate = "";
-					var d = new Date();
-					strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
-					downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-	
-					downloadLink.download = $.trim($("#checklistSystemFilter option:selected").text().replace(" ", "-")) + "-Compliance-" + strDate + ".xlsx";
-					document.body.appendChild(downloadLink);
-					downloadLink.click();
-					document.body.removeChild(downloadLink);
-				}
+				var d = new Date();
+				var strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
+				var filename = $.trim($("#checklistSystemFilter option:selected").text().replace(" ", "-")) + "-Compliance-" + strDate + ".xlsx";
+				startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
 			} else {
-				alert("There was a problem exporting your report.")
+				toastr.error("The download could not be completed. Please try again.");
 			}
 		};
 		hideLoadingWhenRequestEnds(request);
 		request.send();
+	} else {
+		toastr.error("Please choose a system package before exporting.");
 	}
 }
 
