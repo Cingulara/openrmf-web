@@ -41,6 +41,31 @@ body.adminbody-void {
   color: #206bc4;
 }
 
+.navbar-actions {
+  align-items: center;
+  display: flex;
+}
+
+.navbar-actions > .list-inline-item:not(:last-child) {
+  margin-inline-end: 0;
+}
+
+.navbar-custom .navbar-actions > .notif > .nav-link {
+  align-items: center;
+  display: flex;
+  height: 50px;
+  justify-content: center;
+  padding: 0 4px !important;
+}
+
+.navbar-actions .nav-user img {
+  margin-bottom: 0;
+}
+
+.navbar-actions .fa-question-circle {
+  font-size: 28px;
+}
+
 .main-sidebar {
   background: #182433;
 }
