@@ -13,7 +13,7 @@ COPY ./wwwroot/js/jquery.blockUI.js /usr/share/nginx/html/js/jquery.blockUI.js
 RUN true
 COPY ./wwwroot/js/moment.min.js /usr/share/nginx/html/js/moment.min.js
 RUN true
-COPY ./wwwroot/js/openrmf.min.js /usr/share/nginx/html/js/openrmf.js
+COPY ./wwwroot/js/openrmfoss.min.js /usr/share/nginx/html/js/openrmfoss.js
 RUN true
 COPY ./wwwroot/includes/ /usr/share/nginx/html/includes/
 RUN true
