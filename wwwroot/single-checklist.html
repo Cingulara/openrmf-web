@@ -383,11 +383,13 @@
 								<div class="card-header">
 									<h3 class="float-left"><i class="fa fa-folder-open-o"></i> Status &amp; Comments
 									</h3>
-									<button id="btnSaveVulnerability" style="display: none;" type="button"
-										title="Save the updated data to this checklist vulnerability"
-										class="btn btn-primary btn-sm m-r-5 m-b-10 float-right"
-										onclick="updateSingleChecklistVulnerability(getParameterByName('id'));">Save
-										changes</button>
+									<div class="d-flex gap-1 ms-auto">
+										<button id="btnSaveVulnerability" style="display: none;" type="button"
+											title="Save the updated data to this checklist vulnerability"
+											class="btn btn-primary btn-sm m-r-5 m-b-10 float-right"
+											onclick="updateSingleChecklistVulnerability(getParameterByName('id'));">Save
+											changes</button>
+									</div>
 								</div>
 								<div class="card-body">
 									<div class="vulnListingDetail scrollableDiv">

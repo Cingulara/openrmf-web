@@ -155,6 +155,47 @@ body.adminbody-void {
   padding-right: 3rem;
 }
 
+.upload-dropzone.dropzone {
+  background: #f8fafc;
+  border: 2px dashed #9aaec5;
+  border-radius: .5rem;
+  min-height: 0;
+  padding: 1.5rem;
+}
+
+.upload-dropzone.dropzone.dz-drag-hover {
+  background: #e8f2ff;
+  border-color: #206bc4;
+}
+
+.upload-dropzone.dropzone .dz-message {
+  color: #206bc4;
+  margin: 0;
+}
+
+.upload-previews .dz-preview {
+  align-items: center;
+  border-bottom: 1px solid #e6eaf0;
+  display: flex;
+  gap: .75rem;
+  justify-content: space-between;
+  padding: .5rem 0;
+}
+
+.upload-previews [data-dz-name] {
+  overflow-wrap: anywhere;
+}
+
+.upload-progress {
+  display: block;
+  margin-top: .5rem;
+  width: 100%;
+}
+
+.upload-progress[hidden] {
+  display: none;
+}
+
 .dropdown-menu {
   border: 1px solid #e6eaf0;
   box-shadow: 0 .5rem 1rem rgba(24, 36, 51, .12);

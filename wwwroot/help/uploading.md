@@ -22,11 +22,11 @@ The Upload page is available to users with the Administrator or Editor role assi
 
 ## Upload Checklists or SCAP XCCDF files
 
-To upload a CKL file or XCCDF SCAP scan result file go to the Upload page. Use the top section to choose a System Package name and the file. You can now upload up to 10 files at a time. You can choose all 10 at once, or do 1 file at a time with the Choose Files button. 
+To upload CKL or CKLB checklists or XCCDF SCAP XML results, go to the Upload page and choose a System Package. Drag files into the checklist upload area or click it to choose files. You can add up to 15 files with a combined size of at most 30 MiB, and remove files before uploading.
 
 If your system is not listed, click the "Add a new System Package" link and type in the System Package name. Then attach your files and click the Upload and Save button. 
 
-When you upload your files, you will receive a confirmation of the files loading correctly or not. If all works well, the files are saved into the database. And a separate event is fired off to read and "score" the checklist you uploaded to keep track of the number of items by status by category. These are the numbers that show up when you list your checklist. 
+The progress bar tracks the transfer; the final result appears after the server processes the files. If some checklists fail or an upload cannot be confirmed, the selected files remain in the list. Review the results before retrying to avoid uploading successful files again. Successfully processed checklists are saved into the database, and a separate event scores them by status and category.
 
 If you upload an XCCDF XML SCAP scan result file (DISA or Nessus SCAP), that file is matched to internal System Package Templates from DISA's known good publicly available checklists. That checklist is filled in with `pass` or `fail` items from the SCAP scan accordingly. Any vulnerability item not found within the scan is kept as Not Reviewed. This new checklist file is then saved into the database and the scoring process kicks off for it. 
 
@@ -52,7 +52,7 @@ Be mindful of the uniqueness of the checklist rules:
 
 You can upload a checklist file as a Template to start from within the system as well. You can use Templates in OpenRMF<sup>&reg;</sup> OSS for a starting point for your checklists. A great example would be you have an infrastructure package and a platform-as-a-service package that your application(s) run on. That infrastructure and PaaS have known good checklists as a baseline that application owners use as a starting point and adjust the remaining vulnerability items accordingly.  IT personnel would download this template and then fill out remaining items based on their software or system.
 
-To upload you go to the Template Upload section and enter a title and description for the template. Then click the Choose file and upload the template. You can only upload one template at a time. 
+To upload a template, enter a title and description in the Template Upload section. Drag a CKL file into the upload area or click it to choose a file, then click Upload and Save. You can upload one template at a time, up to 5 MiB. The progress bar tracks the transfer, and the final result appears after server processing.
 
 ## Uploading Nessus / ACAS Scans
 

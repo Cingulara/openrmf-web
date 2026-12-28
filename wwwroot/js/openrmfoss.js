@@ -2198,97 +2198,208 @@ async function getChecklistSystemsForUpload(id) {
 	}
 }
 
-function uploadChecklist(){
-	var formData = new FormData();
-	if ($("input[id=checklistFile]").length == 0) {
-		swal("Error on the Upload", "You need to upload at least one checklist or DoD SCAP XCCDF file.", "error");
+var checklistUploadDropzone;
+var templateUploadDropzone;
+
+function initializeUploadDropzones() {
+	if (typeof Dropzone === 'undefined') {
+		toastr.error("The file uploader could not be loaded. Please reload the page.");
+		return;
+	}
+	var preview = '<div class="dz-preview"><div><span data-dz-name></span> <small data-dz-size></small></div>' +
+		'<button type="button" class="btn btn-link btn-sm" data-dz-remove>Remove</button></div>';
+
+	function createDropzone(element, previews, status, progress, url, maxFiles, maxSize, extensions) {
+		var zone = new Dropzone(element, {
+			url: url,
+			autoProcessQueue: false,
+			maxFiles: maxFiles,
+			maxFilesize: maxSize,
+			acceptedFiles: extensions,
+			previewsContainer: previews,
+			previewTemplate: preview,
+			createImageThumbnails: false,
+			dictInvalidFileType: "This file type is not supported.",
+			dictMaxFilesExceeded: "You can select up to " + maxFiles + " file(s).",
+			accept: function(file, done) {
+				var total = this.getAcceptedFiles().reduce(function(size, selected) { return size + selected.size; }, 0);
+				if (total + file.size > maxSize * 1024 * 1024)
+					done("The selected files must total no more than " + maxSize + " MiB.");
+				else
+					done();
+			}
+		});
+		zone.on('addedfile', function() {
+			document.getElementById(status).textContent = '';
+			document.getElementById(progress).hidden = true;
+		});
+		zone.on('error', function(file, message) {
+			document.getElementById(status).textContent = message;
+			toastr.error(message);
+			zone.removeFile(file);
+		});
+		return zone;
+	}
+
+	checklistUploadDropzone = createDropzone('#checklistDropzone', '#checklistPreviews', 'checklistUploadStatus', 'checklistUploadProgress',
+		uploadAPI, 15, 30, '.ckl,.cklb,.xml');
+	templateUploadDropzone = createDropzone('#templateDropzone', '#templatePreviews', 'templateUploadStatus', 'templateUploadProgress',
+		templateAPI, 1, 5, '.ckl');
+	document.getElementById('btnUploadChecklists').disabled = false;
+	document.getElementById('btnUploadTemplate').disabled = false;
+}
+
+function sendFileUpload(zone, buttonId, progressId, statusId, options) {
+	var button = document.getElementById(buttonId);
+	var progress = document.getElementById(progressId);
+	var status = document.getElementById(statusId);
+	var lastAnnounced = 0;
+	button.disabled = true;
+	zone.element.inert = true;
+	zone.previewsContainer.inert = true;
+	progress.hidden = false;
+	progress.value = 0;
+	status.textContent = "Uploading files...";
+
+	options.xhr = function() {
+		var request = $.ajaxSettings.xhr();
+		request.upload.addEventListener('progress', function(event) {
+			if (event.lengthComputable && event.total > 0) {
+				var percent = Math.round(event.loaded * 100 / event.total);
+				progress.value = percent;
+				if (percent < 100 && percent >= lastAnnounced + 10) {
+					status.textContent = "Uploading files... " + percent + "%";
+					lastAnnounced = percent;
+				}
+			} else {
+				progress.removeAttribute('value');
+			}
+		});
+		request.upload.addEventListener('load', function() {
+			progress.value = 100;
+			status.textContent = "Upload sent. Waiting for the server to process the files...";
+		});
+		return request;
+	};
+	options.complete = function() {
+		button.disabled = false;
+		zone.element.inert = false;
+		zone.previewsContainer.inert = false;
+	};
+	var onSuccess = options.success;
+	options.success = function(data, textStatus, request) {
+		progress.value = 100;
+		onSuccess(data, textStatus, request);
+	};
+	options.beforeSend = function(request) {
+		request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
+	};
+	options.type = 'POST';
+	options.processData = false;
+	options.contentType = false;
+	$.ajax(options);
+}
+
+function uploadChecklist() {
+	var files = checklistUploadDropzone.getAcceptedFiles();
+	var status = document.getElementById('checklistUploadStatus');
+	if (files.length === 0) {
+		status.textContent = "Select at least one checklist or SCAP XML file.";
+		toastr.error(status.textContent);
 		return false;
 	}
-	swal("Uploading Checklists...", {
-		buttons: false,
-		timer: 3000,
-	});
-	for (i = 0; i < $("input[id=checklistFile]").length; i++) {
-		if ($("input[id=checklistFile]")[i].files.length > 0) {
-			for (j = 0; j < $("input[id=checklistFile]")[i].files.length; j++) {
-				formData.append('checklistFiles',$("input[id=checklistFile]")[i].files[j]);
-			}
-		}
-	}
-	if ($("#checklistSystemText").is(':visible')){
-		if ($("#checklistSystemText").val().trim().length ==0) {
-			swal("Error on the Upload", "Please fill in the new System Name field.", "error");
+	var formData = new FormData();
+	files.forEach(function(file) { formData.append('checklistFiles', file); });
+	var newSystem = $("#checklistSystemText").is(':visible');
+	if (newSystem) {
+		var systemName = $("#checklistSystemText").val().trim();
+		if (!systemName) {
+			status.textContent = "Please fill in the new System Name field.";
+			toastr.error(status.textContent);
 			return false;
 		}
-		formData.append("system",$("#checklistSystemText").val().trim());
+		formData.append("system", systemName);
+	} else {
+		var systemGroupId = $("#checklistSystem").val();
+		if (!systemGroupId) {
+			status.textContent = "Please select a System Package.";
+			toastr.error(status.textContent);
+			return false;
+		}
+		formData.append("systemGroupId", systemGroupId);
 	}
-	else
-		formData.append("systemGroupId",$("#checklistSystem").val());
 
-	$.ajax({
-			url : uploadAPI,
-			data : formData,
-			type : 'POST',
-			processData: false,
-			contentType: false,
-			beforeSend: function(request) {
-			  request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
-			},
-			success : function(data) {
-				if ($("#checklistSystemText").is(':visible')){
-					getChecklistSystemsForUpload();
-					$("#checklistSystem option:contains($('#checklistSystemText').val().trim())").attr('selected', 'selected');
-					$("#checklistSystemText").val();
-					$('#divNewChecklistSystemText').hide();
-					$('#divNewChecklistSystem').show();
-				}
-				if (data.failed == 0)
-					swal("Your " + data.successful + " Checklists were uploaded successfully!", "Click OK to continue!", "success");
-				else {
-					var message = "There were " + data.failed + " failed checklists. Check that they have a valid Hostname and format. ( "; 
-					$.each(data.failedUploads, function (index, value) {
-						if (index > 0) message += "; ";
-						message += value;
-					});
-					message += " ) Click OK to continue!";
-					swal("You had " + data.successful + " Checklists uploaded successfully!", message, "error");
-				}
-				$('#checklistFile').trigger("filer.reset")
-			},
-			error: function(data) {
-				swal("Error Uploading Checklist", "There was an error uploading some of your checklists. Please try again.", "error");
+	sendFileUpload(checklistUploadDropzone, 'btnUploadChecklists', 'checklistUploadProgress', 'checklistUploadStatus', {
+		url: uploadAPI,
+		data: formData,
+		success: function(data) {
+			if (!data || !Number.isInteger(data.successful) || data.successful < 0 ||
+				!Number.isInteger(data.failed) || data.failed < 0 || (data.successful === 0 && data.failed === 0)) {
+				status.textContent = "The server returned an unexpected upload result. Files remain selected; check the results before retrying.";
+				toastr.error(status.textContent);
+				return;
 			}
+			if (newSystem) {
+				getChecklistSystemsForUpload().then(function() {
+					$("#checklistSystem option").filter(function() { return $(this).text() === systemName; }).prop('selected', true);
+				}).catch(function(error) {
+					console.error("Could not refresh system packages:", error);
+					toastr.error("The upload finished, but the System Package list could not be refreshed.");
+				});
+				$('#divNewChecklistSystemText').hide();
+				$('#divNewChecklistSystem').show();
+			}
+			if (data.failed === 0) {
+				status.textContent = data.successful + " checklists processed successfully.";
+				toastr.success(status.textContent);
+				files.forEach(function(file) { checklistUploadDropzone.removeFile(file); });
+			} else {
+				var details = data.failedUploads && typeof data.failedUploads === 'object' ?
+					Object.values(data.failedUploads).join('; ') : '';
+				status.textContent = data.successful + " checklists succeeded; " + data.failed + " failed." +
+					(details ? " Failed: " + details + "." : "") +
+					" Files remain selected; review the results before retrying to avoid duplicate uploads.";
+				toastr.error("Some checklists failed. Review the upload results below.");
+			}
+		},
+		error: function() {
+			status.textContent = "Checklist upload could not be confirmed. Files remain selected; check the results before retrying.";
+			toastr.error(status.textContent);
+		}
 	});
+	return false;
 }
 
 function uploadTemplate() {
-	swal("Uploading Template...", {
-		buttons: false,
-		timer: 3000,
-	});
+	var files = templateUploadDropzone.getAcceptedFiles();
+	var status = document.getElementById('templateUploadStatus');
+	if (files.length === 0) {
+		status.textContent = "Select a template CKL file.";
+		toastr.error(status.textContent);
+		return false;
+	}
+	if (!$("#frmTemplateUpload")[0].reportValidity())
+		return false;
 	var formData = new FormData();
-	formData.append("type",$("#templateType").val());
-	formData.append("title",htmlEscape($("#templateTitle").val()));
-	formData.append("description",htmlEscape($("#templateDescription").val()));
-	formData.append('checklistFile',$('#templateFile')[0].files[0]);
-	$.ajax({
-			url : templateAPI,
-			data : formData,
-			type : 'POST',
-			beforeSend: function(request) {
-			  request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
-			},
-			processData: false,
-			contentType: false,
-			success : function(data){
-				swal("Your Template was uploaded successfully!", data.title + " is ready to use. Click OK to continue!", "success");
-				$("#frmTemplateUpload")[0].reset();
-				$('#templateFile').trigger("filer.reset")
-			},
-			error: function() {
-				swal("Error Uploading Template", "There was an error uploading the template. Please try again.", "error");
-			}
+	formData.append("type", $("#templateType").val());
+	formData.append("title", htmlEscape($("#templateTitle").val()));
+	formData.append("description", htmlEscape($("#templateDescription").val()));
+	formData.append('checklistFile', files[0]);
+	sendFileUpload(templateUploadDropzone, 'btnUploadTemplate', 'templateUploadProgress', 'templateUploadStatus', {
+		url: templateAPI,
+		data: formData,
+		success: function() {
+			status.textContent = "Template uploaded successfully.";
+			toastr.success(status.textContent);
+			$("#frmTemplateUpload")[0].reset();
+			templateUploadDropzone.removeFile(files[0]);
+		},
+		error: function() {
+			status.textContent = "Template upload could not be confirmed. The file remains selected; check the results before retrying.";
+			toastr.error(status.textContent);
+		}
 	});
+	return false;
 }
 
 async function getChecklistTypeBreakdown(system) {
