@@ -1965,19 +1965,22 @@ async function makeBarChartBreakdown(data) {
 	});
 }
 
-async function downloadChecklistFile(id, template){
+async function downloadChecklistFile(id, template, format){
 	var url = readAPI;
 	if (template)
 		url = templateAPI;
 
-	let response = await fetch(url + "download/" + id, {headers: {
+	let response = await fetch(url + "download/" + id + "/?format=" + format, {headers: {
 		'Authorization': 'Bearer ' + keycloak.token
 	}});
 	if (response.ok) {
 		var data = await response.text();
 		var element = document.createElement('a');
-		var title = $.trim($("#checklistTitle").text()) + ".ckl";
-		element.setAttribute('href', 'data:application/xml;charset=utf-8,' + encodeURIComponent(data));
+		var title = $.trim($("#checklistTitle").text()) + "." + format;
+		if (format === 'ckl')
+			element.setAttribute('href', 'data:application/xml;charset=utf-8,' + encodeURIComponent(data));
+		else 
+			element.setAttribute('href', 'data:application/json;charset=utf-8,' + encodeURIComponent(data));
 		element.setAttribute('download', $.trim(title.replace(/\s+/g, '_').toLowerCase()));
 		element.style.display = 'none';
 		document.body.appendChild(element);
@@ -3099,7 +3102,8 @@ function canDelete() {
 }
 function verifyDownloadSingleChecklist() {
 	if (canDownload()) {
-		$("#btnDownloadChecklist").show();
+		$("#btnDownloadChecklistCKL").show();
+		$("#btnDownloadChecklistCKLB").show();
 		$("#btnExportChecklist").show();
 		$("#btnDownloadChartSeverity").show();
 		$("#btnDownloadChartCategory").show();

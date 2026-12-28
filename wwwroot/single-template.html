@@ -103,21 +103,7 @@
 									<div id="checklistAssetType"></div>
 									<div id="checklistRole"></div>
 									<br />
-									<div class="small" id="checklistLastUpdated"></div><br />
-									<button type="button" id="btnCreateChecklistFromTemplate" style="display: none;"
-										title="Create a new checklist from this template"
-										onclick="$('#customModal').modal('show');" class="btn btn-info btn-sm"><span
-											class="btn-label"><i class="fa fa-file-text-o"></i></span> Create
-										Checklist</button>
-									<button type="button" id="btnDownloadTemplate" style="display: none;"
-										title="Download the checklist template .CKL file"
-										onclick="downloadChecklistFile(getParameterByName('id'), true);"
-										class="btn btn-success btn-sm"><span class="btn-label"><i
-												class="fa fa-download"></i></span> Download</button>
-									<button type="button" id="btnDeleteTemplate" style="display: none;"
-										onclick="deleteTemplate(getParameterByName('id'), false);"
-										title="Delete this checklist template" class="btn btn-danger btn-sm"><span
-											class="btn-label"><i class="fa fa-remove"></i></span> Delete</button>
+									<div class="small" id="checklistLastUpdated"></div>
 								</div>
 							</div><!-- end card-->
 						</div>
@@ -235,7 +221,21 @@
 											</tr>
 										</tbody>
 									</table>
-									<div class="small">* Click on the numbers to filter the Vulnerabilities below</div>
+									<div class="small">* Click on the numbers to filter the Vulnerabilities below</div><br />
+									<button type="button" id="btnCreateChecklistFromTemplate" style="display: none;"
+										title="Create a new checklist from this template"
+										onclick="$('#customModal').modal('show');" class="btn btn-info btn-sm"><span
+											class="btn-label"><i class="fa fa-file-text-o"></i></span> Create
+										Checklist</button>
+									<button type="button" id="btnDownloadTemplate" style="display: none;"
+										title="Download the checklist template .CKL file"
+										onclick="downloadChecklistFile(getParameterByName('id'), true);"
+										class="btn btn-success btn-sm"><span class="btn-label"><i
+												class="fa fa-download"></i></span> CKL</button>
+									<button type="button" id="btnDeleteTemplate" style="display: none;"
+										onclick="deleteTemplate(getParameterByName('id'), false);"
+										title="Delete this checklist template" class="btn btn-danger btn-sm"><span
+											class="btn-label"><i class="fa fa-remove"></i></span> Delete</button>
 								</div><!-- end card body -->
 							</div><!-- end card-->
 						</div>

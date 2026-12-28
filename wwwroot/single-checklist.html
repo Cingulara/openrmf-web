@@ -101,6 +101,10 @@
 										title="Return to the System Package dashboard to list all checklists"
 										class="btn btn-info btn-sm m-r-5 m-b-10 float-right">List All
 										Checklists</button>&nbsp;
+									<button type="button" id="btnUpdateChecklist" style="display: none;"
+										onclick="openChecklistMetadata(); return false;"
+										title="Edit the checklist metadata" class="btn btn-success btn-sm float-right mr-1"><span
+											class="btn-label"><i class="fa fa-edit"></i></span> Edit</button>
 								</div>
 								<div class="card-body">
 									<div id="divMessaging" class="alert alert-warning alert-dismissible fade show"
@@ -243,20 +247,21 @@
 									</table>
 									<div class="small">* Click on the numbers to filter the Vulnerabilities below</div>
 									<br />
-									<button type="button" id="btnUpdateChecklist" style="display: none;"
-										onclick="openChecklistMetadata(); return false;"
-										title="Edit the checklist metadata" class="btn btn-success btn-sm"><span
-											class="btn-label"><i class="fa fa-edit"></i></span> Edit</button>
-									<button type="button" id="btnDownloadChecklist" style="display: none;"
+									<button type="button" id="btnDownloadChecklistCKL" style="display: none;"
 										title="Download this checklist as a CKL file"
-										onclick="downloadChecklistFile(getParameterByName('id'), false);"
+										onclick="downloadChecklistFile(getParameterByName('id'), false, 'ckl');"
 										class="btn btn-success btn-sm"><span class="btn-label"><i
-												class="fa fa-download"></i></span> Download</button>
+												class="fa fa-download"></i></span> CKL</button>
+									<button type="button" id="btnDownloadChecklistCKLB" style="display: none;"
+										title="Download this checklist as a CKL file"
+										onclick="downloadChecklistFile(getParameterByName('id'), false, 'cklb');"
+										class="btn btn-success btn-sm"><span class="btn-label"><i
+												class="fa fa-download"></i></span> CKLB</button>
 									<button type="button" id="btnExportChecklist" style="display: none;"
 										title="Export this checklist to MS Excel"
 										onclick="exportChecklistXLSX(getParameterByName('id'), false);"
 										class="btn btn-success btn-sm"><span class="btn-label"><i
-												class="fa fa-download"></i></span> Export</button>
+												class="fa fa-download"></i></span> XLSX</button>
 									<button type="button" id="btnUploadChecklist" style="display: none;"
 										title="Go to the Upload Checklist and SCAP scan result page"
 										onclick="uploadFromChecklist();" class="btn btn-info btn-sm"><span
