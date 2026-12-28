@@ -9,8 +9,6 @@ COPY ./wwwroot/js/apis.js /usr/share/nginx/html/js/apis.js
 RUN true
 COPY ./wwwroot/js/auth.js /usr/share/nginx/html/js/auth.js
 RUN true
-COPY ./wwwroot/js/jquery.blockUI.js /usr/share/nginx/html/js/jquery.blockUI.js
-RUN true
 COPY ./wwwroot/js/moment.min.js /usr/share/nginx/html/js/moment.min.js
 RUN true
 COPY ./wwwroot/js/openrmfoss.min.js /usr/share/nginx/html/js/openrmfoss.js

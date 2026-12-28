@@ -1,11 +1,55 @@
+var loadingNotification;
+
+toastr.options.escapeHtml = true;
+toastr.options.closeButton = true;
+toastr.options.progressBar = true;
+toastr.options.timeOut = 5000;
+toastr.options.extendedTimeOut = 1000;
+
+$(document).on('click', '#includeNavBarLink .open-left', function () {
+	$('#main').toggleClass('enlarged').addClass('forced');
+	$(this).attr('aria-expanded', !$('#main').hasClass('enlarged'));
+});
+
+$(document).on('xhr.dt', function (event, settings, json, xhr) {
+	if (xhr && xhr.statusText !== 'abort' && (xhr.status === 0 || xhr.status >= 400)) {
+		hideLoading();
+		toastr.error("The table could not be loaded. Please try again or contact your administrator.");
+	}
+});
+
+function showLoading(message) {
+	if (loadingNotification) {
+		toastr.clear(loadingNotification);
+	}
+	loadingNotification = toastr.info(message, "Please wait", {
+		closeButton: true,
+		progressBar: false,
+		timeOut: 0,
+		extendedTimeOut: 0
+	});
+}
+
+function hideLoading() {
+	if (loadingNotification) {
+		toastr.clear(loadingNotification);
+		loadingNotification = null;
+	}
+}
+
 function setupOpenRMFUI(disableTimers) {
 	$("#main").show();
+	new MutationObserver(function () {
+		$('#includeNavBarLink .open-left').attr('aria-expanded', !$('#main').hasClass('enlarged'));
+	}).observe(document.getElementById('main'), { attributes: true, attributeFilter: ['class'] });
     if (typeof keycloak !== 'undefined') {
 		setupTimers();
 		$("#includeAutoLogin").load("/includes/modalLogout.html"); 
 	}
-	$("#includeNavBarLink").load("/includes/navbar.html"); 
-	$("#includeSidebarLink").load("/includes/sidebarmenu.html"); 
+	$("#includeNavBarLink").load("/includes/navbar.html?v=bootstrap5", function () {
+		$(this).find('.open-left').attr('aria-expanded', !$('#main').hasClass('enlarged'));
+	});
+	$("#includeSidebarLink").load("/includes/sidebarmenu.html?v=bootstrap5");
 	$("#includeFooterLink").load("/includes/footertext.html"); 
     $.ajaxSetup({
         beforeSend: function(xhr) {
@@ -256,7 +300,7 @@ function getSystemACASItemsForSystemPackageDashboardBySession(){
 		location.href = "systems.html";
 }
 async function getTemplates(latest) {
-	$.blockUI({ message: "Updating the template listing...please wait", css: { padding: '15px'} });
+	showLoading("Updating the template listing...please wait");
 	var table = $('#tblChecklistListing').DataTable();
 	table.ajax.url(templateAPI).load(finalizeLoadingTable);
 }
@@ -342,7 +386,7 @@ async function createChecklistFromTemplate() {
 					  request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
 					},
 					success: function(data){
-						swal("Your Checklist was created successfully!", "Click OK to continue!", "success");
+						toastr.success("Your Checklist was created successfully!");
 					},
 					error : function(data){
 						swal("There was a Problem. Your Checklist was not created successfully! Please check with the Application Admin.", "Click OK to continue!", "error");
@@ -362,7 +406,7 @@ function listSystems() {
 }
 
 async function getSystemListing(){
-	$.blockUI({ message: "Updating the system listing...", css: { padding: '15px'} }); 
+	showLoading("Updating the system listing...");
 	var url = readAPI + "systems/";
 	$("#divSystemListing").show();
 	$("#txtSystemName").val('');
@@ -375,9 +419,9 @@ async function getSystemListing(){
 		var systemsListing = "";
 
 		if (data.length == 0) {
-			$.unblockUI();
+			hideLoading();
 			var alertText = 'There are no System Packages in here. Please add your first System or Upload your first checklist to get started.';
-			alertText += '<button type="button" class="close" data-dismiss="alert" aria-label="Close">';
+			alertText += '<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">';
 			alertText += '<span aria-hidden="true">&times;</span></button>';
 			$("#divMessaging").html(alertText);
 			$("#divMessaging").show();
@@ -406,13 +450,13 @@ async function getSystemListing(){
 				if (data) 
 					renderSystemPieChart("pieChart" + chartNumber, data);
 			}
-			$.unblockUI();
+			hideLoading();
 		}
 	}
 	else {
-		$.unblockUI();
+		hideLoading();
 		var alertText = 'There is a problem fetching the system listing. Please check that all available services are alive and well.';
-		alertText += '<button type="button" class="close" data-dismiss="alert" aria-label="Close">';
+		alertText += '<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">';
 		alertText += '<span aria-hidden="true">&times;</span></button>';
 		$("#divMessaging").html(alertText);
 		$("#divMessaging").show();
@@ -444,9 +488,9 @@ async function getSystemRecord(systemGroupId) {
 	if (response.ok) {
 		var item = await response.json()
 		if (item.length == 0) {
-			$.unblockUI();			
+			hideLoading();
 			var alertText = 'That is not a valid System. Please return to the Systems page and click on a valid system.';
-			alertText += '<button type="button" class="close" data-dismiss="alert" aria-label="Close">';
+			alertText += '<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">';
 			alertText += '<span aria-hidden="true">&times;</span></button>';
 			$("#divMessaging").html(alertText);
 			$("#divMessaging").show();
@@ -483,7 +527,7 @@ async function getSystemRecord(systemGroupId) {
 			else { 
 				if (canUpload()) {
 					var strNessus = '<b>Nessus Scan:</b> <a href="#custom-modal"  id="btnUpdateSystem" ' +
-									' data-target="#customModal" data-toggle="modal"><span>(click to upload)</span></a>';
+									' data-bs-target="#customModal" data-bs-toggle="modal"><span>(click to upload)</span></a>';
 					$("#divSystemNessusFile").html(strNessus);
 				} 
 				else 
@@ -511,7 +555,7 @@ async function getSystemRecord(systemGroupId) {
 1		}
 	}
 	else {
-		$.unblockUI();
+		hideLoading();
 		throw new Error(response.status)
 	}
 }
@@ -667,7 +711,7 @@ function renderSystemPieChart(element, data) {
 async function downloadNessusXML(systemGroupId) {
 	if (!systemGroupId)
 		systemGroupId = sessionStorage.getItem("currentSystem");
-	$.blockUI({ message: "Generating the Nessus file...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Nessus file...please wait");
 	var url = readAPI + "system/" + encodeURIComponent(systemGroupId) + "/downloadnessus/";
 	var request = new XMLHttpRequest();
 	request.open('GET', url, true);
@@ -691,7 +735,7 @@ async function downloadNessusXML(systemGroupId) {
 		}
 	};
 	request.send();
-	$.unblockUI();
+	hideLoading();
 }
 
 async function getNessusFileSummaryData(systemGroupId) {
@@ -719,7 +763,7 @@ async function exportNessusXML(systemGroupId, summaryView) {
 	if (!systemGroupId)
 		systemGroupId = sessionStorage.getItem("currentSystem");
 
-	$.blockUI({ message: "Generating the Nessus Excel export...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Nessus Excel export...please wait");
 	var url = readAPI + "system/" + systemGroupId + "/exportnessus?summaryOnly=" + summaryView.toString();
 	var request = new XMLHttpRequest();
 	request.open('GET', url, true);
@@ -745,17 +789,17 @@ async function exportNessusXML(systemGroupId, summaryView) {
 			}
 		} else {
 			alert("There was a problem exporting your report.")
-			$.unblockUI();		
+			hideLoading();
 		}
 	};
 	request.send();
-	$.unblockUI();
+	hideLoading();
 }
 
 async function exportTestPlan(systemGroupId) {
 	if (!systemGroupId)
 		systemGroupId = sessionStorage.getItem("currentSystem");
-	$.blockUI({ message: "Generating the System Test Plan Excel export...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the System Test Plan Excel export...please wait");
 	var url = readAPI + "system/" + systemGroupId + "/testplanexport/";
 	var request = new XMLHttpRequest();
 	request.open('GET', url, true);
@@ -782,17 +826,17 @@ async function exportTestPlan(systemGroupId) {
 			}
 		} else {
 			alert("There was a problem exporting your report.")
-			$.unblockUI();		
+			hideLoading();
 		}
 	};
 	request.send();
-	$.unblockUI();
+	hideLoading();
 }
 
 async function exportPOAM(systemGroupId) {
 	if (!systemGroupId)
 		systemGroupId = sessionStorage.getItem("currentSystem");
-	$.blockUI({ message: "Generating the POA&amp;M Excel export...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the POA&M Excel export...please wait");
 	var url = readAPI + "system/" + systemGroupId + "/poamexport/";
 	var request = new XMLHttpRequest();
 	request.open('GET', url, true);
@@ -819,11 +863,11 @@ async function exportPOAM(systemGroupId) {
 			}
 		} else {
 			alert("There was a problem exporting your report.")
-			$.unblockUI();		
+			hideLoading();
 		}
 	};
 	request.send();
-	$.unblockUI();
+	hideLoading();
 }
 
 function runComplianceFromSystem(id) {
@@ -1013,7 +1057,7 @@ async function downloadAllSystemChecklists(id) {
 	if ($("#txtSystemName").val()){
 		systemFilter = $("#txtSystemName").val();
 	}
-	$.blockUI({ message: "Generating the System Checklist ZIP...please wait", css: { padding: '15px'} }); 
+	showLoading("Generating the System Checklist ZIP...please wait");
 	var url = readAPI;
 	if (getParameterByName('id')) 
 		url += "system/download/" + encodeURIComponent(getParameterByName('id'));
@@ -1050,7 +1094,7 @@ async function downloadAllSystemChecklists(id) {
 		}
 	};
 	request.send();
-	$.unblockUI();
+	hideLoading();
 }
 async function getChecklistsBySystem() {
 	var system = $("#checklistSystemFilter").val();
@@ -1099,7 +1143,7 @@ function setSystemChecklistFilter() {
 	sessionStorage.setItem("systemFilter", JSON.stringify(systemFilter));
 }
 async function getChecklists(system) {
-	$.blockUI({ message: "Updating the checklist listing..." , css: { padding: '15px'} }); 
+	showLoading("Updating the checklist listing...");
 	sessionStorage.setItem("currentSystem", system);
 
 	var url = readAPI + "systems/" + encodeURIComponent(system);
@@ -1127,9 +1171,9 @@ async function getChecklists(system) {
 		var checklistLink = "";
 		var tags = "";
 		if (data.length == 0) {
-			$.unblockUI();			
+			hideLoading();
 			var alertText = 'There are no Checklists uploaded. Please Upload your first.';
-			alertText += '<button type="button" class="close" data-dismiss="alert" aria-label="Close">';
+			alertText += '<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">';
 			alertText += '<span aria-hidden="true">&times;</span></button>';
 			$("#divMessaging").html(alertText);
 			$("#divMessaging").show();
@@ -1176,11 +1220,11 @@ async function getChecklists(system) {
 					}).draw();
 				}
 			}
-		$.unblockUI();
+		hideLoading();
 		}
 	}
 	else {
-		$.unblockUI();
+		hideLoading();
 		throw new Error(response.status)
 	}
 }
@@ -1227,7 +1271,7 @@ async function exportChecklistListingXLSX() {
 	if ($("#txtSystemName").val()){
 		systemFilter = $("#txtSystemName").val();
 	}
-	$.blockUI({ message: "Generating the System Checklist Excel export...please wait", css: { padding: '15px'} }); 
+	showLoading("Generating the System Checklist Excel export...please wait");
 	var url = readAPI;
 	if (getParameterByName('id')) 
 		url += "system/export/" + encodeURIComponent(getParameterByName('id'));
@@ -1264,7 +1308,7 @@ async function exportChecklistListingXLSX() {
 		}
 	};
 	request.send();
-	$.unblockUI();
+	hideLoading();
 }
 
 async function getChecklistData(id, template) {
@@ -1415,7 +1459,7 @@ async function getChecklistData(id, template) {
 }
 
 function openChecklistMetadata() {
-	$('#editChecklistMetadata').modal({ show: true, focus : true, backdrop: 'static' });
+	$('#editChecklistMetadata').modal({ focus: true, backdrop: 'static' }).modal('show');
 	$('#frmChecklistTags').select2({ 
 									tags: true,
 									allowClear: true,
@@ -2287,7 +2331,7 @@ async function getNessusPatchScanReport() {
 		swal("Please choose a system package for the report.", "Click OK to continue!", "error");
 		return;
 	}
-	$.blockUI({ message: "Generating the Nessus ACAS Patch Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Nessus ACAS Patch Report...please wait");
 	var table = $('#tblReportNessus').DataTable();
 	table.clear().draw();
 	table.ajax.url(reportAPI + "system/" + systemGroupId + "/acaspatchdata/").load(finalizeLoadingTable);
@@ -2299,12 +2343,12 @@ async function getSystemTotalsByTypeReport() {
 		swal("Please choose a system for the report.", "Click OK to continue!", "error");
 		return;
 	}
-	$.blockUI({ message: "Generating the System Totals Chart...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the System Totals Chart...please wait");
 	var data = await getScoreForSystemChecklistListing(systemGroupId);
 	if (data) 
 		renderSystemReportPieChart("chartReportSystemTotalsBreakdown", data);
 
-	$.unblockUI();
+	hideLoading();
 }
 function renderSystemReportPieChart(element, data) {
 	var ctx3 = document.getElementById(element).getContext('2d');
@@ -2362,7 +2406,7 @@ async function getChecklistDashboardTotals() {
 		swal("Please choose a system package for the report.", "Click OK to continue!", "error");
 		return;
 	}
-	$.blockUI({ message: "Generating the Checklist Dashboard Totals...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Checklist Dashboard Totals...please wait");
 	var url = readAPI;
 	url += "system/" + encodeURIComponent(systemGroupId);
 	let response = await fetch(url, {headers: {
@@ -2390,7 +2434,7 @@ async function getChecklistDashboardTotals() {
 	tblChecklistHostList.clear().draw();
 	tblChecklistHostList.ajax.url(readAPI + "system/" + encodeURIComponent(systemGroupId) + "/checklistsbyhost/").load();
 	await getChecklistTypeBreakdown(systemGroupId);
-	$.unblockUI();
+	hideLoading();
 }
 async function updateChecklistFilter() {
 	var systemGroupId = $("#checklistSystemFilter").val();
@@ -2426,7 +2470,7 @@ async function getSystemChecklistReport() {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Checklist Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Checklist Report...please wait");
 	var url = readAPI + "artifact";
 	let response = await fetch(url + "/" + id, {headers: {
 			'Authorization': 'Bearer ' + keycloak.token
@@ -2528,21 +2572,21 @@ async function getSystemChecklistReport() {
 				"severityOverride": strSeverityOverride, "severityJustification": strSeverityJustification
 			}).draw();
 		}
-		$.unblockUI();
+		hideLoading();
 	} else {
-		$.unblockUI();
+		hideLoading();
 		swal("There was a problem generating your report. Please contact your Application Administrator.", "Click OK to continue!", "error");
 	}
 }
 async function getControlsReport() {
 	var pii = $('#checklistPrivacyFilter')[0].checked;
-	$.blockUI({ message: "Generating the Controls Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Controls Report...please wait");
 	var table = $('#tblReportControls').DataTable();
 	table.clear().draw();
 	table.ajax.url(controlAPI + "?pii=" + pii + "&impactlevel=" + $('#checklistImpactFilter').val()).load(finalizeLoadingTable);	
 }
 async function finalizeLoadingTable() {
-	$.unblockUI();
+	hideLoading();
 }
 async function getHostVulnerabilityReport() {
 	var id = $("#checklistSystemFilter").val();
@@ -2558,7 +2602,7 @@ async function getHostVulnerabilityReport() {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Host Vulnerability Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Host Vulnerability Report...please wait");
 	var url = reportAPI + "system/" + id + "/vulnid/" + vulnid;
 	let response = await fetch(url, {headers: {
 			'Authorization': 'Bearer ' + keycloak.token
@@ -2604,9 +2648,9 @@ async function getHostVulnerabilityReport() {
 				"severityJustification": strSeverityJustification
 			}).draw();
 		}
-		$.unblockUI();
+		hideLoading();
 	} else {
-		$.unblockUI();
+		hideLoading();
 		swal("There was a problem generating your report. Please contact your Application Administrator.", "Click OK to continue!", "error");
 	}
 }
@@ -2634,7 +2678,7 @@ async function getVulnerabilityStatusSeverityReport() {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Vulnerability Status and Severity Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Vulnerability Status and Severity Report...please wait");
 	var table = $('#tblReportVulnerabilityStatusSeverity').DataTable();
 	table.clear().draw();
 	table.ajax.url(reportAPI + "system/" + id + "/?naf=" +bNaF + "&open=" + bOpen+ "&na=" + bNA+ "&nr=" +bNR + "&cat1=" +bCat1 + "&cat2=" +bCat2 + "&cat3=" + bCat3).load(finalizeLoadingTable);
@@ -2647,7 +2691,7 @@ async function getVulnerabilityOverrideReport() {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Vulnerability Override Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Vulnerability Override Report...please wait");
 	var table = $('#tblReportVulnerabilityOverride').DataTable();
 	table.clear().draw();
 	table.ajax.url(reportAPI + "system/" + id + "/override/").load(finalizeLoadingTable);
@@ -2660,7 +2704,7 @@ async function getVulnerabilityMissingDataReport() {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Vulnerability Missing Data...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Vulnerability Missing Data...please wait");
 	var table = $('#tblReportVulnerabilityMissingData').DataTable();
 	table.clear().draw();
 	table.ajax.url(reportAPI + "system/" + id + "/missingdata/").load(finalizeLoadingTable);
@@ -2684,7 +2728,7 @@ async function getChecklistActivity() {
 		swal("Please choose a system package for the report.", "Click OK to continue!", "error");
 		return;
 	}
-	$.blockUI({ message: "Generating the Checklist Activity Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Checklist Activity Report...please wait");
 	var table = $('#tblReportChecklistActivity').DataTable();
 	table.clear().draw();
 	table.ajax.url(readAPI + "systems/" + encodeURIComponent(id) + "/").load(finalizeLoadingTable);
@@ -2703,7 +2747,7 @@ async function getRMFControlForHostReport() {
 		return;
 	} 
 
-	$.blockUI({ message: "Updating the Hosts for Control listing...this may take a minute" , css: { padding: '15px'} }); 
+	showLoading("Updating the Hosts for Control listing...this may take a minute");
 	var url = complianceAPI + "system/" + encodeURIComponent(id) + "/?pii=true&filter=high&majorcontrol=" + control;
 
 	let response = await fetch(url, {headers: {
@@ -2740,7 +2784,7 @@ async function getRMFControlForHostReport() {
 	else { 
 		swal("Error Generating Hosts for Control", "There was a problem generating the compliance for that system. Make sure the checklists are valid.", "error");
 	}
-	$.unblockUI();
+	hideLoading();
 }
 async function reloadNessusPatchData() {
 	swal({
@@ -2759,7 +2803,7 @@ async function reloadNessusPatchData() {
 					request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
 				},
 				success: function(data){
-					swal("Your Refresh of Nessus Patch Data was initiated. Please give time for the old data to be removed and new data generated.", "Click OK to continue!", "success");
+					toastr.success("Your Refresh of Nessus Patch Data was initiated. Please give time for the old data to be removed and new data generated.");
 				},
 				error : function(data){
 					swal("There was a Problem. Your Nessus ACAS Patch data was not refreshed successfully! Please check with the Application Admin.", "Click OK to continue!", "error");
@@ -2788,7 +2832,7 @@ async function reloadVulnerabilityData() {
 					request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
 				},
 				success: function(data){
-					swal("Your Refresh of Vulnerability Data was initiated. Please give time for the old data to be removed and new data generated.", "Click OK to continue!", "success");
+					toastr.success("Your Refresh of Vulnerability Data was initiated. Please give time for the old data to be removed and new data generated.");
 				},
 				error : function(data){
 					swal("There was a Problem. Your Vulnerability data was not refreshed successfully! Please check with the Application Admin.", "Click OK to continue!", "error");
@@ -2808,7 +2852,7 @@ async function getChecklistUpgrades () {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Checklist Upgrade Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Checklist Upgrade Report...please wait");
 	var url = readAPI + "systems/" + encodeURIComponent(id) + "/";
 	let response = await fetch(url, {headers: {
 			'Authorization': 'Bearer ' + keycloak.token
@@ -2829,14 +2873,14 @@ async function getChecklistUpgrades () {
 				}).draw();
 			}
 		}
-		$.unblockUI();
+		hideLoading();
 	} else {
-		$.unblockUI();
+		hideLoading();
 		swal("There was a problem generating your report. Please contact your Application Administrator.", "Click OK to continue!", "error");
 	}
 }
 async function getAuditRecords() {
-	$.blockUI({ message: "Generating the Audit Listing...please wait", css: { padding: '15px'} }); 
+	showLoading("Generating the Audit Listing...please wait");
 	var table = $('#tblAuditRecords').DataTable();
 	table.clear().draw();
 	table.ajax.url(auditAPI).load(finalizeLoadingTable);
@@ -2858,7 +2902,7 @@ async function getChecklistSystemsForComplianceFilter(id) {
 async function getComplianceBySystem() {
 	var system = $("#checklistSystemFilter").val();
 	if (system && system.length > 0 && system != "All") {
-		$.blockUI({ message: "Updating the compliance listing...this may take a minute" , css: { padding: '15px'} }); 
+		showLoading("Updating the compliance listing...this may take a minute");
 		var pii = $('#checklistPrivacyFilter')[0].checked;
 		var url = complianceAPI + "system/" + encodeURIComponent(system) + "/?pii=" + pii + "&filter=" + $('#checklistImpactFilter').val();
 		let response = await fetch(url, {headers: {
@@ -2915,7 +2959,7 @@ async function getComplianceBySystem() {
 		else {
 			swal("Error Generating Compliance", "There was a problem generating the compliance for that system. Make sure the checklists are valid.", "error");
 		}
-		$.unblockUI();
+		hideLoading();
 	}
 	else {
 		swal("Choose a System", "You must first choose a system to generate a Compliance Report.", "info");
@@ -2925,7 +2969,7 @@ async function getComplianceBySystem() {
 async function getComplianceBySystemExport() {
 	var system = $("#checklistSystemFilter").val();
 	if (system && system.length > 0) {
-		$.blockUI({ message: "Generating the compliance export...this may take a minute" , css: { padding: '15px'} }); 
+		showLoading("Generating the compliance export...this may take a minute");
 		var pii = $('#checklistPrivacyFilter')[0].checked;
 		var url = complianceAPI + "system/" + encodeURIComponent(system) + "/export/?pii=" + pii + "&filter=" + $('#checklistImpactFilter').val();
 
@@ -2954,11 +2998,11 @@ async function getComplianceBySystemExport() {
 				}
 			} else {
 				alert("There was a problem exporting your report.")
-				$.unblockUI();		
+				hideLoading();
 			}
 		};
 		request.send();
-		$.unblockUI();
+		hideLoading();
 	}
 }
 

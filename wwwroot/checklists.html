@@ -34,19 +34,19 @@
 	<meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
 	<meta name="theme-color" content="#ffffff">
 
-	<!-- Bootstrap CSS -->
-	<link href="/assets/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-
 	<!-- Font Awesome CSS -->
 	<link href="/assets/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
 
 	<!-- Custom CSS -->
 	<link href="/assets/css/style.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/css/tabler.min.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/plugins/toastr/toastr.min.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/css/openrmf-ui.css" rel="stylesheet" type="text/css" />
 	<link href="/assets/plugins/sweetalert/sweetalert.css" rel="stylesheet" type="text/css" />
 
 	<!-- BEGIN CSS for this page -->
 	<link href="/assets/plugins/jquery.filer/css/jquery.filer.css" rel="stylesheet" />
-	<link rel="stylesheet" type="text/css" href="/assets/css/dataTables.bootstrap4.min.css" />
+	<link rel="stylesheet" type="text/css" href="/assets/css/dataTables.bootstrap5.min.css" />
 	<link href="/assets/css/pricing-tables.css" rel="stylesheet" type="text/css" />
 	<style>
 		td.details-control {
@@ -64,7 +64,7 @@
 <body class="adminbody">
 
 	<script src="/assets/js/keycloak.min.js"></script>
-	<script src="./js/auth.js"></script>
+	<script src="/js/auth.js"></script>
 
 	<div id="main" style="display: none;">
 
@@ -128,7 +128,7 @@
 													title="Edit the System Package information or add a Patch Scan file"
 													onclick="resetEditSystemForm(); $('#customModal').modal('show');"
 													class="btn btn-primary btn-sm m-r-5 m-b-10"
-													data-target="#customModal" data-toggle="modal"><span
+													data-bs-target="#customModal" data-bs-toggle="modal"><span
 														class="btn-label"><i class="fa fa-edit"></i></span>
 													Edit</button>
 												<button type="button" id="btnRunCompliance"
@@ -347,14 +347,12 @@
 
 	<script src="/assets/js/modernizr.min.js"></script>
 	<script src="/assets/js/jquery.min.js"></script>
+	<script src="/assets/plugins/toastr/toastr.min.js"></script>
 	<script src="/assets/js/moment.min.js"></script>
-
-	<script src="/assets/js/popper.min.js"></script>
-	<script src="/assets/js/bootstrap.min.js"></script>
+	<script src="/assets/js/tabler.min.js"></script>
 
 	<script src="/assets/js/detect.js"></script>
 	<script src="/assets/js/fastclick.js"></script>
-	<script src="/assets/js/jquery.blockUI.js"></script>
 	<script src="/assets/js/jquery.nicescroll.js"></script>
 	<script src="/assets/js/jquery.scrollTo.min.js"></script>
 	<script src="/assets/plugins/switchery/switchery.min.js"></script>
@@ -367,13 +365,12 @@
 
 	<!-- BEGIN Java Script for this page -->
 	<script src="/assets/plugins/jquery.filer/js/jquery.filer.min.js"></script>
-	<script src="/assets/js/jquery.dataTables.min.js"></script>
+	<script src="/assets/js/jquery.dataTables-1.13.11.min.js"></script>
 	<!-- <script src="/assets/js/dataTables.select.min.js"></script> -->
-	<script src="/assets/js/dataTables.bootstrap4.min.js"></script>
-	<script src="js/moment.min.js"></script>
-	<script src="./js/openrmfoss.js"></script>
-	<script src="./js/apis.js"></script>
-	<script src="js/jquery.blockUI.js"></script>
+	<script src="/assets/js/dataTables.bootstrap5.min.js"></script>
+	<script src="/js/moment.min.js"></script>
+	<script src="/js/openrmfoss.js"></script>
+	<script src="/js/apis.js"></script>
 	<script>
 		$(document).ready(function () {
 			// authentication first
@@ -522,7 +519,7 @@
 				<div class="modal-header">
 					<h5 class="modal-title" id="exampleModalLabel2">Update <span id="modalSystemTitle"></span> System
 					</h5>
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
 				</div>
@@ -547,7 +544,7 @@
 					</div>
 				</div>
 				<div class="modal-footer">
-					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
 					<button type="button" class="btn btn-primary" onclick="updateSystem(getParameterByName('id'));">Save
 						changes</button>
 				</div>

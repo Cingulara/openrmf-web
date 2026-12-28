@@ -55,7 +55,7 @@
     // highlight the correct menu
     if ( document.URL.includes("/reports/") ) {
         $("#mnuReports").addClass("active");
-    } else if ( document.URL.includes("/index.html") ) {
+    } else if ( location.pathname === "/" || document.URL.includes("/index.html") ) {
         $("#mnuDashboard").addClass("active");
     } else if ( document.URL.includes("/systems.html") || document.URL.includes("/checklists.html") 
     || document.URL.includes("/single-checklist.html")) {

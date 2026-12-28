@@ -1221,32 +1221,38 @@ a.btn:focus {
   padding: 5px 0px 5px 0px;
 }
 .vulnOpenCAT1 {
-  background-color: #E53935;
+  --vulnerability-color: #E53935;
+  background-color: var(--vulnerability-color);
   margin: 3px 0px 3px 0px;
   border-radius: 5px;
 }
 .vulnOpenCAT2 {
-  background-color: orange;
+  --vulnerability-color: orange;
+  background-color: var(--vulnerability-color);
   margin: 3px 0px 3px 0px;
   border-radius: 5px;
 }
 .vulnOpenCAT3 {
-  background-color: rgba(216, 216, 14, 0.797);
+  --vulnerability-color: rgba(216, 216, 14, 0.797);
+  background-color: var(--vulnerability-color);
   margin: 3px 0px 3px 0px;
   border-radius: 5px;
 }
 .vulnNotApplicable {
-  background-color: silver;
+  --vulnerability-color: silver;
+  background-color: var(--vulnerability-color);
   margin: 3px 0px 3px 0px;
   border-radius: 5px;
 }
 .vulnNotAFinding {
-  background-color: #50cc83;
+  --vulnerability-color: #50cc83;
+  background-color: var(--vulnerability-color);
   margin: 3px 0px 3px 0px;
   border-radius: 5px;
 }
 .vulnNotReviewed {
-  background-color: #222222;
+  --vulnerability-color: #222222;
+  background-color: var(--vulnerability-color);
   margin: 3px 0px 3px 0px;
   color: white;
   border-radius: 5px;
