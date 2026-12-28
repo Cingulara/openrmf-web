@@ -12,7 +12,7 @@ function createUI() {
 	const toastr = {
 		options: {},
 		info(message, title, options) {
-			return { message, title, options };
+			return { message, title, options: { ...this.options, ...options } };
 		},
 		clear(notification) {
 			cleared.push(notification);
@@ -37,9 +37,10 @@ test('progress notifications are replaced and dismissed', () => {
 	const { context, cleared } = createUI();
 	context.showLoading('First operation');
 	const first = context.loadingNotification;
-	assert.equal(first.options.timeOut, 0);
-	assert.equal(first.options.extendedTimeOut, 0);
-	assert.equal(first.options.progressBar, false);
+	assert.equal(first.options.timeOut, 5000);
+	assert.equal(first.options.extendedTimeOut, 1000);
+	assert.equal(first.options.progressBar, true);
+	assert.equal(first.options.toastClass, undefined);
 	assert.equal(first.options.closeButton, true);
 
 	context.showLoading('Second operation');
@@ -69,4 +70,96 @@ test('table failures dismiss progress and report errors, but aborted requests do
 	handlers['xhr.dt'](null, null, null, { status: 500, statusText: 'error' });
 	assert.equal(cleared.length, 1);
 	assert.equal(errors.length, 1);
+});
+
+test('download notices remain until their requests finish', async t => {
+	for (const name of [
+		'downloadNessusXML',
+		'exportNessusXML',
+		'exportTestPlan',
+		'exportPOAM',
+		'downloadAllSystemChecklists',
+		'exportChecklistListingXLSX',
+		'getComplianceBySystemExport'
+	]) {
+		await t.test(name, async () => {
+			const { context, cleared, errors } = createUI();
+			const listeners = {};
+			const request = {
+				open() {},
+				setRequestHeader() {},
+				addEventListener(event, handler) { listeners[event] = handler; },
+				send() {}
+			};
+			context.XMLHttpRequest = function () { return request; };
+			context.keycloak = { token: 'test-token' };
+			context.readAPI = '/read/';
+			context.complianceAPI = '/compliance/';
+			context.getParameterByName = () => 'system-id';
+			context.$ = () => ({
+				0: { checked: true },
+				val() { return 'system-id'; },
+				is() { return true; }
+			});
+
+			await context[name]('system-id', false);
+			assert.ok(context.loadingNotification);
+			assert.equal(cleared.length, 0);
+			assert.equal(typeof listeners.loadend, 'function');
+			listeners.error();
+			assert.equal(errors.length, 1);
+			listeners.loadend();
+			assert.equal(context.loadingNotification, null);
+			assert.equal(cleared.length, 1);
+		});
+	}
+});
+
+test('download HTTP failures are reported', async () => {
+	const { context, errors } = createUI();
+	let request;
+	context.XMLHttpRequest = function () {
+		request = {
+			open() {},
+			setRequestHeader() {},
+			addEventListener() {},
+			send() {}
+		};
+		return request;
+	};
+	context.keycloak = { token: 'test-token' };
+	context.readAPI = '/read/';
+	context.getParameterByName = () => 'system-id';
+	context.$ = () => ({
+		val() { return 'system-id'; },
+		is() { return true; }
+	});
+
+	for (const name of ['downloadNessusXML', 'downloadAllSystemChecklists', 'exportChecklistListingXLSX']) {
+		await context[name]('system-id');
+		request.onload.call({ status: 500 });
+	}
+	assert.equal(errors.length, 3);
+});
+
+test('an earlier download cannot dismiss a newer loading notice', async () => {
+	const { context, cleared } = createUI();
+	const listeners = {};
+	context.XMLHttpRequest = function () {
+		return {
+			open() {},
+			setRequestHeader() {},
+			addEventListener(event, handler) { listeners[event] = handler; },
+			send() {}
+		};
+	};
+	context.keycloak = { token: 'test-token' };
+	context.readAPI = '/read/';
+
+	await context.downloadNessusXML('system-id');
+	context.showLoading('A newer operation');
+	const newer = context.loadingNotification;
+	listeners.loadend();
+	assert.equal(context.loadingNotification, newer);
+	assert.equal(cleared.length, 1);
 });

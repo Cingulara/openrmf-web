@@ -4,9 +4,9 @@ The web UI for the openRMF tool. Documentation is here: https://github.com/Cingu
 The application uses [Tabler](https://tabler.io/) (Bootstrap 5), with some
 legacy Pike Admin layout styles. Tabler 1.8.6 and the DataTables 1.13.11
 Bootstrap 5 integration are served locally from `wwwroot/assets`.
-Loading progress uses persistent, non-blocking Toastr notifications; other
-notifications show a five-second countdown bar. Confirmation dialogs continue
-to use SweetAlert.
+Toastr notifications show a five-second countdown bar. Loading notices may also
+close earlier when an operation finishes. Confirmation dialogs continue to use
+SweetAlert.
 
 The application source is `wwwroot/js/openrmfoss.js`. After testing changes,
 regenerate `wwwroot/js/openrmfoss.min.js` using the existing manual minification

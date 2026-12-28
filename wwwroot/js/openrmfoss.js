@@ -22,12 +22,7 @@ function showLoading(message) {
 	if (loadingNotification) {
 		toastr.clear(loadingNotification);
 	}
-	loadingNotification = toastr.info(message, "Please wait", {
-		closeButton: true,
-		progressBar: false,
-		timeOut: 0,
-		extendedTimeOut: 0
-	});
+	loadingNotification = toastr.info(message, "Please wait");
 }
 
 function hideLoading() {
@@ -35,6 +30,21 @@ function hideLoading() {
 		toastr.clear(loadingNotification);
 		loadingNotification = null;
 	}
+}
+
+function hideLoadingWhenRequestEnds(request) {
+	var notification = loadingNotification;
+	request.addEventListener('error', function () {
+		toastr.error("The download could not be completed. Please try again.");
+	});
+	request.addEventListener('timeout', function () {
+		toastr.error("The download timed out. Please try again.");
+	});
+	request.addEventListener('loadend', function () {
+		if (loadingNotification === notification) {
+			hideLoading();
+		}
+	});
 }
 
 function setupOpenRMFUI(disableTimers) {
@@ -732,10 +742,12 @@ async function downloadNessusXML(systemGroupId) {
 				downloadLink.click();
 				document.body.removeChild(downloadLink);
 			}
+		} else {
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	hideLoading();
 }
 
 async function getNessusFileSummaryData(systemGroupId) {
@@ -789,11 +801,10 @@ async function exportNessusXML(systemGroupId, summaryView) {
 			}
 		} else {
 			alert("There was a problem exporting your report.")
-			hideLoading();
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	hideLoading();
 }
 
 async function exportTestPlan(systemGroupId) {
@@ -826,11 +837,10 @@ async function exportTestPlan(systemGroupId) {
 			}
 		} else {
 			alert("There was a problem exporting your report.")
-			hideLoading();
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	hideLoading();
 }
 
 async function exportPOAM(systemGroupId) {
@@ -863,11 +873,10 @@ async function exportPOAM(systemGroupId) {
 			}
 		} else {
 			alert("There was a problem exporting your report.")
-			hideLoading();
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	hideLoading();
 }
 
 function runComplianceFromSystem(id) {
@@ -1091,10 +1100,12 @@ async function downloadAllSystemChecklists(id) {
 				downloadLink.click();
 				document.body.removeChild(downloadLink);
 			}
+		} else {
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	hideLoading();
 }
 async function getChecklistsBySystem() {
 	var system = $("#checklistSystemFilter").val();
@@ -1305,10 +1316,12 @@ async function exportChecklistListingXLSX() {
 				downloadLink.click();
 				document.body.removeChild(downloadLink);
 			}
+		} else {
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	hideLoading();
 }
 
 async function getChecklistData(id, template) {
@@ -2998,11 +3011,10 @@ async function getComplianceBySystemExport() {
 				}
 			} else {
 				alert("There was a problem exporting your report.")
-				hideLoading();
 			}
 		};
+		hideLoadingWhenRequestEnds(request);
 		request.send();
-		hideLoading();
 	}
 }
 

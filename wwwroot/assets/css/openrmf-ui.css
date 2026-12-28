@@ -221,6 +221,13 @@ a:focus-visible {
   border-radius: .5rem;
 }
 
+#toast-container .toast-progress {
+  background-color: #fff;
+  height: 6px;
+  opacity: .9;
+  box-shadow: 0 0 2px rgba(0, 0, 0, .7);
+}
+
 @media (max-width: 768px) {
   .content-page .content {
     padding: .75rem .5rem 2rem;
