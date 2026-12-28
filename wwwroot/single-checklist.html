@@ -95,16 +95,18 @@
 						<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
 							<div class="card mb-3">
 								<div class="card-header">
-									<h3 class="float-left"><i class="fa fa-info-circle"></i> Asset Information</h3>
-									<button type="button" id="btnReturnToChecklistListing"
-										onclick="returnToChecklistListing();"
-										title="Return to the System Package dashboard to list all checklists"
-										class="btn btn-info btn-sm m-r-5 m-b-10 float-right">List All
-										Checklists</button>&nbsp;
-									<button type="button" id="btnUpdateChecklist" style="display: none;"
-										onclick="openChecklistMetadata(); return false;"
-										title="Edit the checklist metadata" class="btn btn-success btn-sm float-right mr-1"><span
-											class="btn-label"><i class="fa fa-edit"></i></span> Edit</button>
+									<h3><i class="fa fa-info-circle"></i> Asset Information</h3>
+									<div class="d-flex gap-1 ms-auto">
+										<button type="button" id="btnReturnToChecklistListing"
+											onclick="returnToChecklistListing();"
+											title="Return to the System Package dashboard to list all checklists"
+											class="btn btn-info btn-sm">List All
+											Checklists</button>
+										<button type="button" id="btnUpdateChecklist" style="display: none;"
+											onclick="openChecklistMetadata(); return false;"
+											title="Edit the checklist metadata" class="btn btn-success btn-sm"><span
+												class="btn-label"><i class="fa fa-edit"></i></span> Edit</button>
+									</div>
 								</div>
 								<div class="card-body">
 									<div id="divMessaging" class="alert alert-warning alert-dismissible fade show"
@@ -449,35 +451,33 @@
 					<div class="row">
 						<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-table"></i> Severity Breakdown</h3>
+									<button type="button" id="btnDownloadChartSeverity" style="display: none;"
+										title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg" onclick="downloadChart('chartSeverity');"
+										class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 
 								<div class="card-body">
 									<canvas id="chartSeverity"></canvas>
 								</div>
 								<div id="chartSeverityUpdated" class="card-footer small text-muted"></div>
-								<button type="button" id="btnDownloadChartSeverity" title="Save this chart as a JPG"
-									onclick="downloadChart('chartSeverity');" style="display: none;"
-									class="btn btn-info btn-sm"><span class="btn-label"><i
-											class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 
 						<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-table"></i> Category Breakdown</h3>
+									<button type="button" id="btnDownloadChartCategory" style="display: none;"
+										title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg" onclick="downloadChart('chartCategory');"
+										class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 
 								<div class="card-body">
 									<canvas id="chartCategory"></canvas>
 								</div>
 								<div id="chartCategoryUpdated" class="card-footer small text-muted"></div>
-								<button type="button" id="btnDownloadChartCategory" style="display: none;"
-									title="Save this chart as a JPG" onclick="downloadChart('chartCategory');"
-									class="btn btn-info btn-sm"><span class="btn-label"><i
-											class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 					</div>
@@ -485,18 +485,17 @@
 					<div class="row">
 						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-table"></i> Checklist Score Breakdown</h3>
+									<button type="button" id="btnDownloadBarChart" style="display: none;"
+										title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg" onclick="downloadChart('barChart');"
+										class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 
 								<div class="card-body">
 									<canvas id="barChart"></canvas>
 								</div>
 								<div id="barChartUpdated" class="card-footer small text-muted"></div>
-								<button type="button" id="btnDownloadBarChart" style="display: none;"
-									title="Save this chart as a JPG" onclick="downloadChart('barChart');"
-									class="btn btn-info btn-sm"><span class="btn-label"><i
-											class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 					</div>

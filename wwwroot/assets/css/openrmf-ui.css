@@ -142,6 +142,11 @@ body.adminbody-void {
   border-radius: .375rem;
 }
 
+.chart-save-button {
+  --tblr-btn-color: var(--tblr-info);
+  --tblr-btn-border-color: var(--tblr-info);
+}
+
 .dropdown-menu {
   border: 1px solid #e6eaf0;
   box-shadow: 0 .5rem 1rem rgba(24, 36, 51, .12);

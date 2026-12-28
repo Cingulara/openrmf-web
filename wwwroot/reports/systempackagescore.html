@@ -113,17 +113,15 @@
 
 						<div class="col-xs-12 col-sm-12 col-md-8 col-lg-8 col-xl-8">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-pie-chart"></i> System Package Scores by Type</h3>
+									<button type="button" title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg"
+										onclick="downloadChart('chartReportSystemTotalsBreakdown');" class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 
 								<div class="card-body">
 									<canvas id="chartReportSystemTotalsBreakdown"></canvas>
 								</div>
-								<button type="button" onclick="downloadChart('chartReportSystemTotalsBreakdown');"
-									style="width: 100%; text-align: center;" title="Save this chart as a JPG"
-									class="btn btn-info btn-sm"><span class="btn-label"><i
-											class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 					</div><!-- end row-->

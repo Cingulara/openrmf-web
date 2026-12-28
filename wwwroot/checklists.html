@@ -154,16 +154,15 @@
 						</div>
 						<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-shield"></i> System Package Status</h3>
+									<button type="button" id="btnDownloadChartSystemScore" style="display: none;"
+										title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg" onclick="downloadChart('chartSystemScore');"
+										class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 								<div class="card-body">
 									<canvas id="chartSystemScore"></canvas>
 								</div>
-								<button type="button" id="btnDownloadChartSystemScore" style="display: none;"
-									title="Save this chart as a JPG file" onclick="downloadChart('chartSystemScore');"
-									style="width: 200px;" class="btn btn-info btn-sm"><span class="btn-label"><i
-											class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 					</div>

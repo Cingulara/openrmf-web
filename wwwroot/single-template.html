@@ -329,48 +329,45 @@
 					<div class="row">
 						<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-table"></i> Severity Breakdown</h3>
+									<button type="button" title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg"
+										onclick="downloadChart('chartSeverity');" class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 								<div class="card-body">
 									<canvas id="chartSeverity"></canvas>
 								</div>
 								<div id="chartSeverityUpdated" class="card-footer small text-muted"></div>
-								<button type="button" onclick="downloadChart('chartSeverity');" style="width: 100%;"
-									title="Save this chart as a JPG" class="btn btn-info btn-sm"><span
-										class="btn-label"><i class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 						<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-table"></i> Category Breakdown</h3>
+									<button type="button" title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg"
+										onclick="downloadChart('chartCategory');" class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 
 								<div class="card-body">
 									<canvas id="chartCategory"></canvas>
 								</div>
 								<div id="chartCategoryUpdated" class="card-footer small text-muted"></div>
-								<button type="button" onclick="downloadChart('chartCategory');" style="width: 100%;"
-									title="Save this chart as a JPG" class="btn btn-info btn-sm"><span
-										class="btn-label"><i class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 					</div>
 					<div class="row">
 						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-table"></i> Checklist Score Breakdown</h3>
+									<button type="button" title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg"
+										onclick="downloadChart('barChart');" class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 
 								<div class="card-body">
 									<canvas id="barChart"></canvas>
 								</div>
 								<div id="barChartUpdated" class="card-footer small text-muted"></div>
-								<button type="button" onclick="downloadChart('barChart');" style="width: 100%;"
-									title="Save this chart as a JPG" class="btn btn-info btn-sm"><span
-										class="btn-label"><i class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 					</div>
