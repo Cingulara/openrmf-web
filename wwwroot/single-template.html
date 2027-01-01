@@ -34,18 +34,18 @@
 	<meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
 	<meta name="theme-color" content="#ffffff">
 
-	<!-- Bootstrap CSS -->
-	<link href="/assets/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-
 	<!-- Font Awesome CSS -->
 	<link href="/assets/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
 
 	<!-- Custom CSS -->
 	<link href="/assets/css/style.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/css/tabler.min.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/plugins/toastr/toastr.min.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/css/openrmf-ui.css" rel="stylesheet" type="text/css" />
 	<link href="/assets/plugins/sweetalert/sweetalert.css" rel="stylesheet" type="text/css" />
 
 	<!-- BEGIN CSS for this page -->
-	<link rel="stylesheet" type="text/css" href="/assets/css/dataTables.bootstrap4.min.css" />
+	<link rel="stylesheet" type="text/css" href="/assets/css/dataTables.bootstrap5.min.css" />
 	<link href="/assets/css/pricing-tables.css" rel="stylesheet" type="text/css" />
 	<!-- END CSS for this page -->
 </head>
@@ -53,7 +53,7 @@
 <body class="adminbody">
 
 	<script src="/assets/js/keycloak.min.js"></script>
-	<script src="./js/auth.js"></script>
+	<script src="/js/auth.js"></script>
 
 	<div id="main" style="display: none;">
 
@@ -119,7 +119,7 @@
 										(<span id="txtBadChecklistId"></span>) is not valid. Please return to the page
 										listing the Template
 										and try again. If this continues please contact your application administrator.
-										<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+										<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
 											<span aria-hidden="true">&times;</span>
 										</button>
 									</div>
@@ -329,48 +329,45 @@
 					<div class="row">
 						<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-table"></i> Severity Breakdown</h3>
+									<button type="button" title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg"
+										onclick="downloadChart('chartSeverity');" class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 								<div class="card-body">
 									<canvas id="chartSeverity"></canvas>
 								</div>
 								<div id="chartSeverityUpdated" class="card-footer small text-muted"></div>
-								<button type="button" onclick="downloadChart('chartSeverity');" style="width: 100%;"
-									title="Save this chart as a JPG" class="btn btn-info btn-sm"><span
-										class="btn-label"><i class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 						<div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-table"></i> Category Breakdown</h3>
+									<button type="button" title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg"
+										onclick="downloadChart('chartCategory');" class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 
 								<div class="card-body">
 									<canvas id="chartCategory"></canvas>
 								</div>
 								<div id="chartCategoryUpdated" class="card-footer small text-muted"></div>
-								<button type="button" onclick="downloadChart('chartCategory');" style="width: 100%;"
-									title="Save this chart as a JPG" class="btn btn-info btn-sm"><span
-										class="btn-label"><i class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 					</div>
 					<div class="row">
 						<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
 							<div class="card mb-3">
-								<div class="card-header">
+								<div class="card-header flex-nowrap">
 									<h3><i class="fa fa-table"></i> Checklist Score Breakdown</h3>
+									<button type="button" title="Download this chart to a .jpg" aria-label="Download this chart to a .jpg"
+										onclick="downloadChart('barChart');" class="btn btn-outline-info btn-sm btn-icon ms-auto chart-save-button"><i class="fa fa-save fa-lg" aria-hidden="true"></i></button>
 								</div>
 
 								<div class="card-body">
 									<canvas id="barChart"></canvas>
 								</div>
 								<div id="barChartUpdated" class="card-footer small text-muted"></div>
-								<button type="button" onclick="downloadChart('barChart');" style="width: 100%;"
-									title="Save this chart as a JPG" class="btn btn-info btn-sm"><span
-										class="btn-label"><i class="fa fa-download"></i></span> Save Chart</button>
 							</div><!-- end card-->
 						</div>
 					</div>
@@ -392,14 +389,12 @@
 
 	<script src="/assets/js/modernizr.min.js"></script>
 	<script src="/assets/js/jquery.min.js"></script>
+	<script src="/assets/plugins/toastr/toastr.min.js"></script>
 	<script src="/assets/js/moment.min.js"></script>
-
-	<script src="/assets/js/popper.min.js"></script>
-	<script src="/assets/js/bootstrap.min.js"></script>
+	<script src="/assets/js/tabler.min.js"></script>
 
 	<script src="/assets/js/detect.js"></script>
 	<script src="/assets/js/fastclick.js"></script>
-	<script src="/assets/js/jquery.blockUI.js"></script>
 	<script src="/assets/js/jquery.nicescroll.js"></script>
 	<script src="/assets/js/jquery.scrollTo.min.js"></script>
 	<script src="/assets/plugins/switchery/switchery.min.js"></script>
@@ -409,9 +404,9 @@
 	<script src="/assets/js/pikeadmin.js"></script>
 
 	<!-- BEGIN Java Script for this page -->
-	<script src="js/moment.min.js"></script>
-	<script src="./js/openrmfoss.js"></script>
-	<script src="./js/apis.js"></script>
+	<script src="/js/moment.min.js"></script>
+	<script src="/js/openrmfoss.js"></script>
+	<script src="/js/apis.js"></script>
 	<script src="/assets/plugins/chart.js/chart.min.js"></script>
 	<script src="/assets/plugins/chart.js/chartjs-plugin-labels.min.js"></script>
 	<script>
@@ -451,7 +446,7 @@
 			<div class="modal-content">
 				<div class="modal-header">
 					<h5 class="modal-title" id="exampleModalLabel2">Create a new Checklist from this Template</h5>
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
 						<span aria-hidden="true">&times;</span>
 					</button>
 				</div>
@@ -460,14 +455,14 @@
 						<input type="hidden" id="templateIdForChecklist" value="" />
 						<label class="checklistSystemsListLabel" id="checklistSystemPackageLabel"
 							for="checklistSystemPackage">System Package Filter</label>
-						<select class="form-control" id="checklistSystemPackage">
+						<select class="form-select" id="checklistSystemPackage">
 							<option value="">[ Choose a System Package ]</option>
 						</select>
 						<small id="titleSystem" class="form-text text-muted">Specify the System Package</small>
 					</div>
 				</div>
 				<div class="modal-footer">
-					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
 					<button type="button" class="btn btn-primary" onclick="createChecklistFromTemplate();">Save
 						changes</button>
 				</div>
