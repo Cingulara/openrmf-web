@@ -924,8 +924,8 @@ async function deleteSystem(id) {
 		id = sessionStorage.getItem("currentSystem");
 	if (id && id.length > 10) {
 		swal({
-			title: "Delete an Entire System",
-			text: "Are you sure you wish to delete this system and all its checklists and files?",
+			title: "Delete an Entire System Package",
+			text: "Are you sure you wish to delete this system package and all its checklists and files?",
 			icon: "warning",
 			buttons: true,
 			dangerMode: true,
