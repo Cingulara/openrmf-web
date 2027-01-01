@@ -152,12 +152,16 @@ var changeptype = function(){
         $("body").addClass("mobile").removeClass("adminbody");
     }
 
+    if(w > 990){
+      $("body").removeClass("smallscreen").addClass("widescreen");
+    }else{
+      $("body").removeClass("widescreen").addClass("smallscreen");
+    }
+
     if(!$("#main").hasClass("forced")){
       if(w > 990){
-        $("body").removeClass("smallscreen").addClass("widescreen");
           $("#main").removeClass("enlarged");
       }else{
-        $("body").removeClass("widescreen").addClass("smallscreen");
         $("#main").addClass("enlarged");
         $(".left ul").removeAttr("style");
       }

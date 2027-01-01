@@ -1,9 +1,11 @@
-.tabco1 {
+.tabco1,
+.table .tabco1 {
 	background: #fff;
 	padding: 10px !important;
 	vertical-align: middle !important;
 }
-th.tabco1 {
+th.tabco1,
+.table th.tabco1 {
 	background: #fff;
 	padding: 10px 5px !important;
 	font-size: 14px;
@@ -11,52 +13,60 @@ th.tabco1 {
 	color: #000;
 	vertical-align: middle !important;
 }
-.tabco2 {
+.tabco2,
+.table .tabco2 {
 	background: #50cc83;
 	text-align: center;
 	color: #fff;
 	vertical-align: middle !important;
 }
-th.tabco2 {
+th.tabco2,
+.table th.tabco2 {
 	background: #009688;
 	padding: 10px 5px !important;
 	font-size: 14px;
 	text-transform: uppercase;
 	vertical-align: middle !important;
 }
-.tabco3 {
+.tabco3,
+.table .tabco3 {
 	background: silver;
 	text-align: center;
 	color: #fff;
 	vertical-align: middle !important;
 }
-th.tabco3 {
+th.tabco3,
+.table th.tabco3 {
 	background: rgb(130, 129, 129);	
 	padding: 10px 5px !important;
 	font-size: 14px;
 	text-transform: uppercase;
 	vertical-align: middle !important;
 }
-.tabco4 {
+.tabco4,
+.table .tabco4 {
 	background: #EF5350;
 	text-align: center;
 	color: #fff;
 	vertical-align: middle !important;
 }
-th.tabco4 {
+th.tabco4,
+.table th.tabco4 {
 	background: #E53935;	
 	padding: 10px 5px !important;
 	font-size: 14px;
 	text-transform: uppercase;
 	vertical-align: middle !important;
 }
-.tabco5 {
+.tabco5,
+.table .tabco5 {
 	background: #fafafa;
 	color: black;
 	text-align: center;
 	vertical-align: middle !important;
 }
-th.tabco5 {
+th.tabco5,
+.table th.tabco5 {
 	background: #222222;
 	color: white;
 	padding: 10px 5px !important;
@@ -64,31 +74,38 @@ th.tabco5 {
 	text-transform: uppercase;
 	vertical-align: middle !important;
 }
-.tabco6 {
+.tabco6,
+.table .tabco6 {
 	background: orange;
 	text-align: center;
 	color: #fff;
 	vertical-align: middle !important;
 }
-th.tabco6 {
+th.tabco6,
+.table th.tabco6 {
 	background: orange;
 	padding: 10px 5px !important;
 	font-size: 14px;
 	text-transform: uppercase;
 	vertical-align: middle !important;
 }
-.tabco7 {
+.tabco7,
+.table .tabco7 {
 	background: rgba(216, 216, 14, 0.797);
 	text-align: center;
 	color: #ffffff;
 	vertical-align: middle !important;
 }
-th.tabco7 {
+th.tabco7,
+.table th.tabco7 {
 	background: yellow;
 	padding: 10px 5px !important;
 	font-size: 14px;
 	text-transform: uppercase;
 	vertical-align: middle !important;
+}
+.table :is(.tabco2, .tabco3, .tabco4, .tabco6, .tabco7) {
+	color: #000;
 }
 .criticalPatch {
 	background: #b10300;

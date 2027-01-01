@@ -8,7 +8,7 @@ nav_order: 10
 
 ![OpenRMF OSS Navigation](./assets/navigation.png)
 
-The main navigation is based on the Pike Admin responsive template. Once you login you have a menu of options on the left. Click the hamburger 3-line icon to make this menu collapse down to just icons. In the top far right are two icons. The help icon launches the OpenRMF<sup>&reg;</sup> OSS Docs site in GitHub.io. 
+The main navigation is based on the Pike Admin mix with tabler.io for a responsive template. Once you login you have a menu of options on the left. Click the hamburger 3-line icon to make this menu collapse down to just icons. In the top far right are two icons. The help icon launches the OpenRMF<sup>&reg;</sup> OSS Docs site in GitHub.io. 
 
 ![OpenRMF OSS Profile Menu](./assets/view-profile.png)
 

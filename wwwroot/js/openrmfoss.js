@@ -1,11 +1,127 @@
+var loadingNotification;
+
+toastr.options.escapeHtml = true;
+toastr.options.closeButton = true;
+toastr.options.progressBar = true;
+toastr.options.timeOut = 5000;
+toastr.options.extendedTimeOut = 1000;
+
+function sidebarPreferenceKey() {
+	return 'openrmf.sidebar.' + ($(window).width() > 990 ? 'wide' : 'small');
+}
+
+function restoreSidebarPreference() {
+	var preference;
+	try {
+		preference = window.localStorage.getItem(sidebarPreferenceKey());
+	} catch (error) {
+		console.warn('Could not restore the sidebar preference:', error);
+		return;
+	}
+	if (preference === 'collapsed' || preference === 'expanded') {
+		$('#main').toggleClass('enlarged', preference === 'collapsed').addClass('forced');
+	}
+}
+
+$(document).on('click', '#includeNavBarLink .open-left', function () {
+	$('#main').toggleClass('enlarged').addClass('forced');
+	var collapsed = $('#main').hasClass('enlarged');
+	$(this).attr('aria-expanded', !collapsed);
+	try {
+		window.localStorage.setItem(sidebarPreferenceKey(), collapsed ? 'collapsed' : 'expanded');
+	} catch (error) {
+		console.warn('Could not save the sidebar preference:', error);
+	}
+});
+
+$(document).on('xhr.dt', function (event, settings, json, xhr) {
+	if (xhr && xhr.statusText !== 'abort' && (xhr.status === 0 || xhr.status >= 400)) {
+		hideLoading();
+		toastr.error("The table could not be loaded. Please try again or contact your administrator.");
+	}
+});
+
+function showLoading(message) {
+	if (loadingNotification) {
+		toastr.clear(loadingNotification);
+	}
+	loadingNotification = toastr.info(message, "Please wait");
+}
+
+function hideLoading() {
+	if (loadingNotification) {
+		toastr.clear(loadingNotification);
+		loadingNotification = null;
+	}
+}
+
+function addDownloadErrorHandlers(request) {
+	request.addEventListener('error', function () {
+		toastr.error("The download could not be completed. Please try again.");
+	});
+	request.addEventListener('timeout', function () {
+		toastr.error("The download timed out. Please try again.");
+	});
+}
+
+function hideLoadingWhenRequestEnds(request) {
+	var notification = loadingNotification;
+	addDownloadErrorHandlers(request);
+	request.addEventListener('loadend', function () {
+		if (loadingNotification === notification) {
+			hideLoading();
+		}
+	});
+}
+
+function startFileDownload(content, filename, contentType) {
+	var objectUrl;
+	try {
+		var blob = new Blob([content], { type: contentType });
+		if (window.navigator.msSaveOrOpenBlob) {
+			if (window.navigator.msSaveBlob(blob, filename) === false) {
+				toastr.error("The download could not be started. Please try again.");
+				return;
+			}
+		} else {
+			var link = document.createElement('a');
+			objectUrl = window.URL.createObjectURL(blob);
+			link.href = objectUrl;
+			link.download = filename;
+			link.style.display = 'none';
+			document.body.appendChild(link);
+			try {
+				link.click();
+			} finally {
+				document.body.removeChild(link);
+			}
+		}
+	} catch (error) {
+		console.error("Could not start the download:", error);
+		toastr.error("The download could not be started. Please try again.");
+		return;
+	} finally {
+		if (objectUrl) {
+			window.setTimeout(function () { window.URL.revokeObjectURL(objectUrl); }, 60000);
+		}
+	}
+	toastr.success("Your download has started.");
+}
+
 function setupOpenRMFUI(disableTimers) {
+	restoreSidebarPreference();
 	$("#main").show();
+	new MutationObserver(function () {
+		$('#includeNavBarLink .open-left').attr('aria-expanded', !$('#main').hasClass('enlarged'));
+	}).observe(document.getElementById('main'), { attributes: true, attributeFilter: ['class'] });
     if (typeof keycloak !== 'undefined') {
 		setupTimers();
 		$("#includeAutoLogin").load("/includes/modalLogout.html"); 
 	}
-	$("#includeNavBarLink").load("/includes/navbar.html"); 
-	$("#includeSidebarLink").load("/includes/sidebarmenu.html"); 
+	$("#includeNavBarLink").load("/includes/navbar.html?v=bootstrap5", function () {
+		$(this).find('.open-left').attr('aria-expanded', !$('#main').hasClass('enlarged'));
+	});
+	$("#includeSidebarLink").load("/includes/sidebarmenu.html?v=bootstrap5");
 	$("#includeFooterLink").load("/includes/footertext.html"); 
     $.ajaxSetup({
         beforeSend: function(xhr) {
@@ -256,7 +372,7 @@ function getSystemACASItemsForSystemPackageDashboardBySession(){
 		location.href = "systems.html";
 }
 async function getTemplates(latest) {
-	$.blockUI({ message: "Updating the template listing...please wait", css: { padding: '15px'} });
+	showLoading("Updating the template listing...please wait");
 	var table = $('#tblChecklistListing').DataTable();
 	table.ajax.url(templateAPI).load(finalizeLoadingTable);
 }
@@ -342,7 +458,7 @@ async function createChecklistFromTemplate() {
 					  request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
 					},
 					success: function(data){
-						swal("Your Checklist was created successfully!", "Click OK to continue!", "success");
+						toastr.success("Your Checklist was created successfully!");
 					},
 					error : function(data){
 						swal("There was a Problem. Your Checklist was not created successfully! Please check with the Application Admin.", "Click OK to continue!", "error");
@@ -362,7 +478,7 @@ function listSystems() {
 }
 
 async function getSystemListing(){
-	$.blockUI({ message: "Updating the system listing...", css: { padding: '15px'} }); 
+	showLoading("Updating the system listing...");
 	var url = readAPI + "systems/";
 	$("#divSystemListing").show();
 	$("#txtSystemName").val('');
@@ -375,9 +491,9 @@ async function getSystemListing(){
 		var systemsListing = "";
 
 		if (data.length == 0) {
-			$.unblockUI();
+			hideLoading();
 			var alertText = 'There are no System Packages in here. Please add your first System or Upload your first checklist to get started.';
-			alertText += '<button type="button" class="close" data-dismiss="alert" aria-label="Close">';
+			alertText += '<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">';
 			alertText += '<span aria-hidden="true">&times;</span></button>';
 			$("#divMessaging").html(alertText);
 			$("#divMessaging").show();
@@ -406,13 +522,13 @@ async function getSystemListing(){
 				if (data) 
 					renderSystemPieChart("pieChart" + chartNumber, data);
 			}
-			$.unblockUI();
+			hideLoading();
 		}
 	}
 	else {
-		$.unblockUI();
+		hideLoading();
 		var alertText = 'There is a problem fetching the system listing. Please check that all available services are alive and well.';
-		alertText += '<button type="button" class="close" data-dismiss="alert" aria-label="Close">';
+		alertText += '<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">';
 		alertText += '<span aria-hidden="true">&times;</span></button>';
 		$("#divMessaging").html(alertText);
 		$("#divMessaging").show();
@@ -444,9 +560,9 @@ async function getSystemRecord(systemGroupId) {
 	if (response.ok) {
 		var item = await response.json()
 		if (item.length == 0) {
-			$.unblockUI();			
+			hideLoading();
 			var alertText = 'That is not a valid System. Please return to the Systems page and click on a valid system.';
-			alertText += '<button type="button" class="close" data-dismiss="alert" aria-label="Close">';
+			alertText += '<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">';
 			alertText += '<span aria-hidden="true">&times;</span></button>';
 			$("#divMessaging").html(alertText);
 			$("#divMessaging").show();
@@ -483,7 +599,7 @@ async function getSystemRecord(systemGroupId) {
 			else { 
 				if (canUpload()) {
 					var strNessus = '<b>Nessus Scan:</b> <a href="#custom-modal"  id="btnUpdateSystem" ' +
-									' data-target="#customModal" data-toggle="modal"><span>(click to upload)</span></a>';
+									' data-bs-target="#customModal" data-bs-toggle="modal"><span>(click to upload)</span></a>';
 					$("#divSystemNessusFile").html(strNessus);
 				} 
 				else 
@@ -511,7 +627,7 @@ async function getSystemRecord(systemGroupId) {
 1		}
 	}
 	else {
-		$.unblockUI();
+		hideLoading();
 		throw new Error(response.status)
 	}
 }
@@ -584,14 +700,15 @@ function updateSystem(systemGroupId){
 			processData: false,
 			contentType: false,			
 			success: function(data){
-				swal("Your System was updated successfully!", "Click OK to continue!", "success")
+				swal("Your System Package was updated successfully!", "Click OK to continue!", "success")
 				.then((value) => {
 					getSystemRecordBySession();
+					getSystemACASItemsForSystemPackageDashboardBySession();
 					$('#customModal').modal('hide');
 				});
 			},
 			error : function(data){
-				swal("There was a Problem. Your System was not updated successfully. Please check with the Application Admin.", "Click OK to continue!", "error");
+				swal("There was a Problem. Your System Package was not updated successfully. Please check with the Application Admin.", "Click OK to continue!", "error");
 			}
 	});
 	return false;
@@ -667,7 +784,7 @@ function renderSystemPieChart(element, data) {
 async function downloadNessusXML(systemGroupId) {
 	if (!systemGroupId)
 		systemGroupId = sessionStorage.getItem("currentSystem");
-	$.blockUI({ message: "Generating the Nessus file...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Nessus file...please wait");
 	var url = readAPI + "system/" + encodeURIComponent(systemGroupId) + "/downloadnessus/";
 	var request = new XMLHttpRequest();
 	request.open('GET', url, true);
@@ -688,10 +805,12 @@ async function downloadNessusXML(systemGroupId) {
 				downloadLink.click();
 				document.body.removeChild(downloadLink);
 			}
+		} else {
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	$.unblockUI();
 }
 
 async function getNessusFileSummaryData(systemGroupId) {
@@ -719,7 +838,7 @@ async function exportNessusXML(systemGroupId, summaryView) {
 	if (!systemGroupId)
 		systemGroupId = sessionStorage.getItem("currentSystem");
 
-	$.blockUI({ message: "Generating the Nessus Excel export...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Nessus Excel export...please wait");
 	var url = readAPI + "system/" + systemGroupId + "/exportnessus?summaryOnly=" + summaryView.toString();
 	var request = new XMLHttpRequest();
 	request.open('GET', url, true);
@@ -727,35 +846,21 @@ async function exportNessusXML(systemGroupId, summaryView) {
 	request.responseType = 'blob';	
 	request.onload = function(e) {
 		if (this.status === 200) {
-			var blob = this.response;
-			if(window.navigator.msSaveOrOpenBlob) {
-				window.navigator.msSaveBlob(blob, fileName);
-			}
-			else{
-				var downloadLink = window.document.createElement('a');
-				var contentTypeHeader = request.getResponseHeader("Content-Type");
-				downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-				if (summaryView)
-					downloadLink.download = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-NessusScanSummary.xlsx";
-				else 
-					downloadLink.download = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-NessusScanSummaryByHost.xlsx";
-				document.body.appendChild(downloadLink);
-				downloadLink.click();
-				document.body.removeChild(downloadLink);
-			}
+			var filename = $.trim($("#frmSystemTitle").val().replace(" ", "-"));
+			filename += summaryView ? "-NessusScanSummary.xlsx" : "-NessusScanSummaryByHost.xlsx";
+			startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
 		} else {
-			alert("There was a problem exporting your report.")
-			$.unblockUI();		
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	$.unblockUI();
 }
 
 async function exportTestPlan(systemGroupId) {
 	if (!systemGroupId)
 		systemGroupId = sessionStorage.getItem("currentSystem");
-	$.blockUI({ message: "Generating the System Test Plan Excel export...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the System Test Plan Excel export...please wait");
 	var url = readAPI + "system/" + systemGroupId + "/testplanexport/";
 	var request = new XMLHttpRequest();
 	request.open('GET', url, true);
@@ -763,36 +868,22 @@ async function exportTestPlan(systemGroupId) {
 	request.responseType = 'blob';	
 	request.onload = function(e) {
 		if (this.status === 200) {
-			var blob = this.response;
-			if(window.navigator.msSaveOrOpenBlob) {
-				window.navigator.msSaveBlob(blob, fileName);
-			}
-			else{
-				var downloadLink = window.document.createElement('a');
-				var contentTypeHeader = request.getResponseHeader("Content-Type");
-				var strDate = "";
-				var d = new Date();
-				strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
-				downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-
-				downloadLink.download = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-TestPlanSummary-" + strDate + ".xlsx";
-				document.body.appendChild(downloadLink);
-				downloadLink.click();
-				document.body.removeChild(downloadLink);
-			}
+			var d = new Date();
+			var strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
+			var filename = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-TestPlanSummary-" + strDate + ".xlsx";
+			startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
 		} else {
-			alert("There was a problem exporting your report.")
-			$.unblockUI();		
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	$.unblockUI();
 }
 
 async function exportPOAM(systemGroupId) {
 	if (!systemGroupId)
 		systemGroupId = sessionStorage.getItem("currentSystem");
-	$.blockUI({ message: "Generating the POA&amp;M Excel export...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the POA&M Excel export...please wait");
 	var url = readAPI + "system/" + systemGroupId + "/poamexport/";
 	var request = new XMLHttpRequest();
 	request.open('GET', url, true);
@@ -800,30 +891,16 @@ async function exportPOAM(systemGroupId) {
 	request.responseType = 'blob';	
 	request.onload = function(e) {
 		if (this.status === 200) {
-			var blob = this.response;
-			if(window.navigator.msSaveOrOpenBlob) {
-				window.navigator.msSaveBlob(blob, fileName);
-			}
-			else{
-				var downloadLink = window.document.createElement('a');
-				var contentTypeHeader = request.getResponseHeader("Content-Type");
-				var strDate = "";
-				var d = new Date();
-				strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
-				downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-
-				downloadLink.download = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-POAM-" + strDate + ".xlsx";
-				document.body.appendChild(downloadLink);
-				downloadLink.click();
-				document.body.removeChild(downloadLink);
-			}
+			var d = new Date();
+			var strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
+			var filename = $.trim($("#frmSystemTitle").val().replace(" ", "-")) + "-POAM-" + strDate + ".xlsx";
+			startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
 		} else {
-			alert("There was a problem exporting your report.")
-			$.unblockUI();		
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	$.unblockUI();
 }
 
 function runComplianceFromSystem(id) {
@@ -847,8 +924,8 @@ async function deleteSystem(id) {
 		id = sessionStorage.getItem("currentSystem");
 	if (id && id.length > 10) {
 		swal({
-			title: "Delete an Entire System",
-			text: "Are you sure you wish to delete this system and all its checklists and files?",
+			title: "Delete an Entire System Package",
+			text: "Are you sure you wish to delete this system package and all its checklists and files?",
 			icon: "warning",
 			buttons: true,
 			dangerMode: true,
@@ -1013,7 +1090,7 @@ async function downloadAllSystemChecklists(id) {
 	if ($("#txtSystemName").val()){
 		systemFilter = $("#txtSystemName").val();
 	}
-	$.blockUI({ message: "Generating the System Checklist ZIP...please wait", css: { padding: '15px'} }); 
+	showLoading("Generating the System Checklist ZIP...please wait");
 	var url = readAPI;
 	if (getParameterByName('id')) 
 		url += "system/download/" + encodeURIComponent(getParameterByName('id'));
@@ -1047,10 +1124,12 @@ async function downloadAllSystemChecklists(id) {
 				downloadLink.click();
 				document.body.removeChild(downloadLink);
 			}
+		} else {
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	$.unblockUI();
 }
 async function getChecklistsBySystem() {
 	var system = $("#checklistSystemFilter").val();
@@ -1099,7 +1178,7 @@ function setSystemChecklistFilter() {
 	sessionStorage.setItem("systemFilter", JSON.stringify(systemFilter));
 }
 async function getChecklists(system) {
-	$.blockUI({ message: "Updating the checklist listing..." , css: { padding: '15px'} }); 
+	showLoading("Updating the checklist listing...");
 	sessionStorage.setItem("currentSystem", system);
 
 	var url = readAPI + "systems/" + encodeURIComponent(system);
@@ -1127,9 +1206,9 @@ async function getChecklists(system) {
 		var checklistLink = "";
 		var tags = "";
 		if (data.length == 0) {
-			$.unblockUI();			
+			hideLoading();
 			var alertText = 'There are no Checklists uploaded. Please Upload your first.';
-			alertText += '<button type="button" class="close" data-dismiss="alert" aria-label="Close">';
+			alertText += '<button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">';
 			alertText += '<span aria-hidden="true">&times;</span></button>';
 			$("#divMessaging").html(alertText);
 			$("#divMessaging").show();
@@ -1176,11 +1255,11 @@ async function getChecklists(system) {
 					}).draw();
 				}
 			}
-		$.unblockUI();
+		hideLoading();
 		}
 	}
 	else {
-		$.unblockUI();
+		hideLoading();
 		throw new Error(response.status)
 	}
 }
@@ -1227,7 +1306,7 @@ async function exportChecklistListingXLSX() {
 	if ($("#txtSystemName").val()){
 		systemFilter = $("#txtSystemName").val();
 	}
-	$.blockUI({ message: "Generating the System Checklist Excel export...please wait", css: { padding: '15px'} }); 
+	showLoading("Generating the System Checklist Excel export...please wait");
 	var url = readAPI;
 	if (getParameterByName('id')) 
 		url += "system/export/" + encodeURIComponent(getParameterByName('id'));
@@ -1248,23 +1327,14 @@ async function exportChecklistListingXLSX() {
 	
 	request.onload = function(e) {
 		if (this.status === 200) {
-			var blob = this.response;
-			if(window.navigator.msSaveOrOpenBlob) {
-				window.navigator.msSaveBlob(blob, fileName);
-			}
-			else{
-				var downloadLink = window.document.createElement('a');
-				var contentTypeHeader = request.getResponseHeader("Content-Type");
-				downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-				downloadLink.download = $.trim($("#txtSystemName").val()) + "-listing.xlsx";
-				document.body.appendChild(downloadLink);
-				downloadLink.click();
-				document.body.removeChild(downloadLink);
-			}
+			var filename = $.trim($("#txtSystemName").val()) + "-listing.xlsx";
+			startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
+		} else {
+			toastr.error("The download could not be completed. Please try again.");
 		}
 	};
+	hideLoadingWhenRequestEnds(request);
 	request.send();
-	$.unblockUI();
 }
 
 async function getChecklistData(id, template) {
@@ -1306,6 +1376,8 @@ async function getChecklistData(id, template) {
             $("#checklistWebOrDBSite").html("<b>Site:</b> " + data.checklist.asset.weB_DB_SITE);
         if (data.checklist.asset.weB_DB_INSTANCE)
             $("#checklistWebOrDBInstance").html("<b>Instance:</b> " + data.checklist.asset.weB_DB_INSTANCE);
+		if (data.checklist.asset.targeT_COMMENT)
+			$("#checklistTargetComment").html("<b>Target Comment:</b> " + data.checklist.asset.targeT_COMMENT);
 
 		$("#divMessaging").html("");
 		if (!template)
@@ -1332,6 +1404,7 @@ async function getChecklistData(id, template) {
 		$("#frmChecklistAssetType").val(data.checklist.asset.asseT_TYPE);
 		$("#frmChecklistRole").val(data.checklist.asset.role);
 		$("#frmChecklistMarking").val(data.checklist.asset.marking);
+		$("#frmChecklistTargetComments").val(data.checklist.asset.targeT_COMMENT);
 		$("#frmChecklistHostIP").val(data.checklist.asset.hosT_IP);
 		$("#frmChecklistHostMAC").val(data.checklist.asset.hosT_MAC);
 		if (data.checklist.asset.weB_OR_DATABASE && data.checklist.asset.weB_OR_DATABASE == "true")
@@ -1412,7 +1485,7 @@ async function getChecklistData(id, template) {
 }
 
 function openChecklistMetadata() {
-	$('#editChecklistMetadata').modal({ show: true, focus : true, backdrop: 'static' });
+	$('#editChecklistMetadata').modal({ focus: true, backdrop: 'static' }).modal('show');
 	$('#frmChecklistTags').select2({ 
 									tags: true,
 									allowClear: true,
@@ -1678,6 +1751,7 @@ function updateSingleChecklist(id) {
 	formData.append("webdatabasesite",htmlEscape($("#frmChecklistWebOrDBSite").val()));
 	formData.append("webdatabaseinstance",htmlEscape($("#frmChecklistWebOrDBInstance").val()));
 	formData.append("marking",htmlEscape($("#frmChecklistMarking").val()));
+	formData.append("targetcomment",htmlEscape($("#frmChecklistTargetComments").val()));
 
 	$.ajax({
 		url : url,
@@ -1961,25 +2035,32 @@ async function makeBarChartBreakdown(data) {
 	});
 }
 
-async function downloadChecklistFile(id, template){
+async function downloadChecklistFile(id, template, format){
 	var url = readAPI;
 	if (template)
 		url = templateAPI;
+	if (!format)
+		format = 'ckl';
 
-	let response = await fetch(url + "download/" + id, {headers: {
-		'Authorization': 'Bearer ' + keycloak.token
-	}});
-	if (response.ok) {
-		var data = await response.text();
-		var element = document.createElement('a');
-		var title = $.trim($("#checklistTitle").text()) + ".ckl";
-		element.setAttribute('href', 'data:application/xml;charset=utf-8,' + encodeURIComponent(data));
-		element.setAttribute('download', $.trim(title.replace(/\s+/g, '_').toLowerCase()));
-		element.style.display = 'none';
-		document.body.appendChild(element);
-		element.click();
-		document.body.removeChild(element);
+	var response;
+	var data;
+	try {
+		response = await fetch(url + "download/" + id + "/?format=" + format, {headers: {
+			'Authorization': 'Bearer ' + keycloak.token
+		}});
+		if (!response.ok) {
+			toastr.error("The download could not be completed. Please try again.");
+			return;
+		}
+		data = await response.text();
+	} catch (error) {
+		console.error("Could not retrieve the checklist:", error);
+		toastr.error("The download could not be completed. Please try again.");
+		return;
 	}
+	var title = $.trim($("#checklistTitle").text()) + "." + format;
+	var contentType = format === 'ckl' ? 'application/xml;charset=utf-8' : 'application/json;charset=utf-8';
+	startFileDownload(data, $.trim(title.replace(/\s+/g, '_').toLowerCase()), contentType);
 }
 
 async function exportChecklistXLSX(id) {
@@ -2003,22 +2084,14 @@ async function exportChecklistXLSX(id) {
 	
 	request.onload = function(e) {
 		if (this.status === 200) {
-			var blob = this.response;
-			if(window.navigator.msSaveOrOpenBlob) {
-				window.navigator.msSaveBlob(blob, fileName);
-			}
-			else{
-				var downloadLink = window.document.createElement('a');
-				var contentTypeHeader = request.getResponseHeader("Content-Type");
-				downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-				downloadLink.download = $.trim($("#checklistTitle").text()) + ".xlsx";
-				document.body.appendChild(downloadLink);
-				downloadLink.click();
-				document.body.removeChild(downloadLink);
-				}
-			}
-		};
-		request.send();
+			var filename = $.trim($("#checklistTitle").text()) + ".xlsx";
+			startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
+		} else {
+			toastr.error("The download could not be completed. Please try again.");
+		}
+	};
+	addDownloadErrorHandlers(request);
+	request.send();
 }
 async function deleteChecklist(id) {
 	if (id && id.length > 10) {
@@ -2125,97 +2198,208 @@ async function getChecklistSystemsForUpload(id) {
 	}
 }
 
-function uploadChecklist(){
-	var formData = new FormData();
-	if ($("input[id=checklistFile]").length == 0) {
-		swal("Error on the Upload", "You need to upload at least one checklist or DoD SCAP XCCDF file.", "error");
+var checklistUploadDropzone;
+var templateUploadDropzone;
+
+function initializeUploadDropzones() {
+	if (typeof Dropzone === 'undefined') {
+		toastr.error("The file uploader could not be loaded. Please reload the page.");
+		return;
+	}
+	var preview = '<div class="dz-preview"><div><span data-dz-name></span> <small data-dz-size></small></div>' +
+		'<button type="button" class="btn btn-link btn-sm" data-dz-remove>Remove</button></div>';
+
+	function createDropzone(element, previews, status, progress, url, maxFiles, maxSize, extensions) {
+		var zone = new Dropzone(element, {
+			url: url,
+			autoProcessQueue: false,
+			maxFiles: maxFiles,
+			maxFilesize: maxSize,
+			acceptedFiles: extensions,
+			previewsContainer: previews,
+			previewTemplate: preview,
+			createImageThumbnails: false,
+			dictInvalidFileType: "This file type is not supported.",
+			dictMaxFilesExceeded: "You can select up to " + maxFiles + " file(s).",
+			accept: function(file, done) {
+				var total = this.getAcceptedFiles().reduce(function(size, selected) { return size + selected.size; }, 0);
+				if (total + file.size > maxSize * 1024 * 1024)
+					done("The selected files must total no more than " + maxSize + " MiB.");
+				else
+					done();
+			}
+		});
+		zone.on('addedfile', function() {
+			document.getElementById(status).textContent = '';
+			document.getElementById(progress).hidden = true;
+		});
+		zone.on('error', function(file, message) {
+			document.getElementById(status).textContent = message;
+			toastr.error(message);
+			zone.removeFile(file);
+		});
+		return zone;
+	}
+
+	checklistUploadDropzone = createDropzone('#checklistDropzone', '#checklistPreviews', 'checklistUploadStatus', 'checklistUploadProgress',
+		uploadAPI, 15, 30, '.ckl,.cklb,.xml');
+	templateUploadDropzone = createDropzone('#templateDropzone', '#templatePreviews', 'templateUploadStatus', 'templateUploadProgress',
+		templateAPI, 1, 5, '.ckl');
+	document.getElementById('btnUploadChecklists').disabled = false;
+	document.getElementById('btnUploadTemplate').disabled = false;
+}
+
+function sendFileUpload(zone, buttonId, progressId, statusId, options) {
+	var button = document.getElementById(buttonId);
+	var progress = document.getElementById(progressId);
+	var status = document.getElementById(statusId);
+	var lastAnnounced = 0;
+	button.disabled = true;
+	zone.element.inert = true;
+	zone.previewsContainer.inert = true;
+	progress.hidden = false;
+	progress.value = 0;
+	status.textContent = "Uploading files...";
+
+	options.xhr = function() {
+		var request = $.ajaxSettings.xhr();
+		request.upload.addEventListener('progress', function(event) {
+			if (event.lengthComputable && event.total > 0) {
+				var percent = Math.round(event.loaded * 100 / event.total);
+				progress.value = percent;
+				if (percent < 100 && percent >= lastAnnounced + 10) {
+					status.textContent = "Uploading files... " + percent + "%";
+					lastAnnounced = percent;
+				}
+			} else {
+				progress.removeAttribute('value');
+			}
+		});
+		request.upload.addEventListener('load', function() {
+			progress.value = 100;
+			status.textContent = "Upload sent. Waiting for the server to process the files...";
+		});
+		return request;
+	};
+	options.complete = function() {
+		button.disabled = false;
+		zone.element.inert = false;
+		zone.previewsContainer.inert = false;
+	};
+	var onSuccess = options.success;
+	options.success = function(data, textStatus, request) {
+		progress.value = 100;
+		onSuccess(data, textStatus, request);
+	};
+	options.beforeSend = function(request) {
+		request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
+	};
+	options.type = 'POST';
+	options.processData = false;
+	options.contentType = false;
+	$.ajax(options);
+}
+
+function uploadChecklist() {
+	var files = checklistUploadDropzone.getAcceptedFiles();
+	var status = document.getElementById('checklistUploadStatus');
+	if (files.length === 0) {
+		status.textContent = "Select at least one checklist or SCAP XML file.";
+		toastr.error(status.textContent);
 		return false;
 	}
-	swal("Uploading Checklists...", {
-		buttons: false,
-		timer: 3000,
-	});
-	for (i = 0; i < $("input[id=checklistFile]").length; i++) {
-		if ($("input[id=checklistFile]")[i].files.length > 0) {
-			for (j = 0; j < $("input[id=checklistFile]")[i].files.length; j++) {
-				formData.append('checklistFiles',$("input[id=checklistFile]")[i].files[j]);
-			}
-		}
-	}
-	if ($("#checklistSystemText").is(':visible')){
-		if ($("#checklistSystemText").val().trim().length ==0) {
-			swal("Error on the Upload", "Please fill in the new System Name field.", "error");
+	var formData = new FormData();
+	files.forEach(function(file) { formData.append('checklistFiles', file); });
+	var newSystem = $("#checklistSystemText").is(':visible');
+	if (newSystem) {
+		var systemName = $("#checklistSystemText").val().trim();
+		if (!systemName) {
+			status.textContent = "Please fill in the new System Name field.";
+			toastr.error(status.textContent);
 			return false;
 		}
-		formData.append("system",$("#checklistSystemText").val().trim());
+		formData.append("system", systemName);
+	} else {
+		var systemGroupId = $("#checklistSystem").val();
+		if (!systemGroupId) {
+			status.textContent = "Please select a System Package.";
+			toastr.error(status.textContent);
+			return false;
+		}
+		formData.append("systemGroupId", systemGroupId);
 	}
-	else
-		formData.append("systemGroupId",$("#checklistSystem").val());
 
-	$.ajax({
-			url : uploadAPI,
-			data : formData,
-			type : 'POST',
-			processData: false,
-			contentType: false,
-			beforeSend: function(request) {
-			  request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
-			},
-			success : function(data) {
-				if ($("#checklistSystemText").is(':visible')){
-					getChecklistSystemsForUpload();
-					$("#checklistSystem option:contains($('#checklistSystemText').val().trim())").attr('selected', 'selected');
-					$("#checklistSystemText").val();
-					$('#divNewChecklistSystemText').hide();
-					$('#divNewChecklistSystem').show();
-				}
-				if (data.failed == 0)
-					swal("Your " + data.successful + " Checklists were uploaded successfully!", "Click OK to continue!", "success");
-				else {
-					var message = "There were " + data.failed + " failed checklists. Check that they have a valid Hostname and format. ( "; 
-					$.each(data.failedUploads, function (index, value) {
-						if (index > 0) message += "; ";
-						message += value;
-					});
-					message += " ) Click OK to continue!";
-					swal("You had " + data.successful + " Checklists uploaded successfully!", message, "error");
-				}
-				$('#checklistFile').trigger("filer.reset")
-			},
-			error: function(data) {
-				swal("Error Uploading Checklist", "There was an error uploading some of your checklists. Please try again.", "error");
+	sendFileUpload(checklistUploadDropzone, 'btnUploadChecklists', 'checklistUploadProgress', 'checklistUploadStatus', {
+		url: uploadAPI,
+		data: formData,
+		success: function(data) {
+			if (!data || !Number.isInteger(data.successful) || data.successful < 0 ||
+				!Number.isInteger(data.failed) || data.failed < 0 || (data.successful === 0 && data.failed === 0)) {
+				status.textContent = "The server returned an unexpected upload result. Files remain selected; check the results before retrying.";
+				toastr.error(status.textContent);
+				return;
 			}
+			if (newSystem) {
+				getChecklistSystemsForUpload().then(function() {
+					$("#checklistSystem option").filter(function() { return $(this).text() === systemName; }).prop('selected', true);
+				}).catch(function(error) {
+					console.error("Could not refresh system packages:", error);
+					toastr.error("The upload finished, but the System Package list could not be refreshed.");
+				});
+				$('#divNewChecklistSystemText').hide();
+				$('#divNewChecklistSystem').show();
+			}
+			if (data.failed === 0) {
+				status.textContent = data.successful + " checklists processed successfully.";
+				toastr.success(status.textContent);
+				files.forEach(function(file) { checklistUploadDropzone.removeFile(file); });
+			} else {
+				var details = data.failedUploads && typeof data.failedUploads === 'object' ?
+					Object.values(data.failedUploads).join('; ') : '';
+				status.textContent = data.successful + " checklists succeeded; " + data.failed + " failed." +
+					(details ? " Failed: " + details + "." : "") +
+					" Files remain selected; review the results before retrying to avoid duplicate uploads.";
+				toastr.error("Some checklists failed. Review the upload results below.");
+			}
+		},
+		error: function() {
+			status.textContent = "Checklist upload could not be confirmed. Files remain selected; check the results before retrying.";
+			toastr.error(status.textContent);
+		}
 	});
+	return false;
 }
 
 function uploadTemplate() {
-	swal("Uploading Template...", {
-		buttons: false,
-		timer: 3000,
-	});
+	var files = templateUploadDropzone.getAcceptedFiles();
+	var status = document.getElementById('templateUploadStatus');
+	if (files.length === 0) {
+		status.textContent = "Select a template CKL file.";
+		toastr.error(status.textContent);
+		return false;
+	}
+	if (!$("#frmTemplateUpload")[0].reportValidity())
+		return false;
 	var formData = new FormData();
-	formData.append("type",$("#templateType").val());
-	formData.append("title",htmlEscape($("#templateTitle").val()));
-	formData.append("description",htmlEscape($("#templateDescription").val()));
-	formData.append('checklistFile',$('#templateFile')[0].files[0]);
-	$.ajax({
-			url : templateAPI,
-			data : formData,
-			type : 'POST',
-			beforeSend: function(request) {
-			  request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
-			},
-			processData: false,
-			contentType: false,
-			success : function(data){
-				swal("Your Template was uploaded successfully!", data.title + " is ready to use. Click OK to continue!", "success");
-				$("#frmTemplateUpload")[0].reset();
-				$('#templateFile').trigger("filer.reset")
-			},
-			error: function() {
-				swal("Error Uploading Template", "There was an error uploading the template. Please try again.", "error");
-			}
+	formData.append("type", $("#templateType").val());
+	formData.append("title", htmlEscape($("#templateTitle").val()));
+	formData.append("description", htmlEscape($("#templateDescription").val()));
+	formData.append('checklistFile', files[0]);
+	sendFileUpload(templateUploadDropzone, 'btnUploadTemplate', 'templateUploadProgress', 'templateUploadStatus', {
+		url: templateAPI,
+		data: formData,
+		success: function() {
+			status.textContent = "Template uploaded successfully.";
+			toastr.success(status.textContent);
+			$("#frmTemplateUpload")[0].reset();
+			templateUploadDropzone.removeFile(files[0]);
+		},
+		error: function() {
+			status.textContent = "Template upload could not be confirmed. The file remains selected; check the results before retrying.";
+			toastr.error(status.textContent);
+		}
 	});
+	return false;
 }
 
 async function getChecklistTypeBreakdown(system) {
@@ -2280,7 +2464,7 @@ async function getNessusPatchScanReport() {
 		swal("Please choose a system package for the report.", "Click OK to continue!", "error");
 		return;
 	}
-	$.blockUI({ message: "Generating the Nessus ACAS Patch Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Nessus ACAS Patch Report...please wait");
 	var table = $('#tblReportNessus').DataTable();
 	table.clear().draw();
 	table.ajax.url(reportAPI + "system/" + systemGroupId + "/acaspatchdata/").load(finalizeLoadingTable);
@@ -2292,12 +2476,12 @@ async function getSystemTotalsByTypeReport() {
 		swal("Please choose a system for the report.", "Click OK to continue!", "error");
 		return;
 	}
-	$.blockUI({ message: "Generating the System Totals Chart...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the System Totals Chart...please wait");
 	var data = await getScoreForSystemChecklistListing(systemGroupId);
 	if (data) 
 		renderSystemReportPieChart("chartReportSystemTotalsBreakdown", data);
 
-	$.unblockUI();
+	hideLoading();
 }
 function renderSystemReportPieChart(element, data) {
 	var ctx3 = document.getElementById(element).getContext('2d');
@@ -2355,7 +2539,7 @@ async function getChecklistDashboardTotals() {
 		swal("Please choose a system package for the report.", "Click OK to continue!", "error");
 		return;
 	}
-	$.blockUI({ message: "Generating the Checklist Dashboard Totals...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Checklist Dashboard Totals...please wait");
 	var url = readAPI;
 	url += "system/" + encodeURIComponent(systemGroupId);
 	let response = await fetch(url, {headers: {
@@ -2383,7 +2567,7 @@ async function getChecklistDashboardTotals() {
 	tblChecklistHostList.clear().draw();
 	tblChecklistHostList.ajax.url(readAPI + "system/" + encodeURIComponent(systemGroupId) + "/checklistsbyhost/").load();
 	await getChecklistTypeBreakdown(systemGroupId);
-	$.unblockUI();
+	hideLoading();
 }
 async function updateChecklistFilter() {
 	var systemGroupId = $("#checklistSystemFilter").val();
@@ -2419,7 +2603,7 @@ async function getSystemChecklistReport() {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Checklist Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Checklist Report...please wait");
 	var url = readAPI + "artifact";
 	let response = await fetch(url + "/" + id, {headers: {
 			'Authorization': 'Bearer ' + keycloak.token
@@ -2439,21 +2623,46 @@ async function getSystemChecklistReport() {
 		table.clear().draw();
 
 		$("#checklistSystem").html("<b>System:</b> " + data.systemTitle);
-		$("#checklistHost").html("<b>Host:</b> " + data.checklist.asset.hosT_NAME);
-		$("#checklistFQDN").html("<b>FQDN:</b> " + data.checklist.asset.hosT_FQDN);
-		$("#checklistTechArea").html("<b>Tech Area:</b> " + data.checklist.asset.tecH_AREA);
-		$("#checklistAssetType").html("<b>Asset Type:</b> " + data.checklist.asset.asseT_TYPE);
-		$("#checklistRole").html("<b>Role:</b> " + data.checklist.asset.role);
+		if (data.checklist.asset.hosT_NAME)
+			$("#checklistHost").html("<b>Host:</b> " + data.checklist.asset.hosT_NAME);
+		else
+			$("#checklistHost").html("<b>Host:</b> ");
+		if (data.checklist.asset.hosT_FQDN)
+			$("#checklistFQDN").html("<b>FQDN:</b> " + data.checklist.asset.hosT_FQDN);
+		else
+			$("#checklistFQDN").html("<b>FQDN:</b> ");
+		if (data.checklist.asset.tecH_AREA)
+			$("#checklistTechArea").html("<b>Tech Area:</b> " + data.checklist.asset.tecH_AREA);
+		else
+			$("#checklistTechArea").html("<b>Tech Area:</b> ");
+		if (data.checklist.asset.asseT_TYPE)
+			$("#checklistAssetType").html("<b>Asset Type:</b> " + data.checklist.asset.asseT_TYPE);
+		else
+			$("#checklistAssetType").html("<b>Asset Type:</b> ");
+		if (data.checklist.asset.role)
+			$("#checklistRole").html("<b>Role:</b> " + data.checklist.asset.role);
+		else
+			$("#checklistRole").html("<b>Role:</b> ");
 		if (data.tags)
 			$("#checklistTags").html("<b>Tags:</b> " + data.tags.toString().replace(/\,/g, ", "));
 		else 
 			$("#checklistTags").html("<b>Tags:</b> ");
 		if (data.checklist.asset.weB_OR_DATABASE)
 			$("#checklistWebOrDB").html("<b>Web/Application/Database:</b> " + data.checklist.asset.weB_OR_DATABASE);
+		else
+			$("#checklistWebOrDB").html("<b>Web/Application/Database:</b> ");
 		if (data.checklist.asset.weB_DB_SITE)
 			$("#checklistWebOrDBSite").html("<b>Site:</b> " + data.checklist.asset.weB_DB_SITE);
+		else
+			$("#checklistWebOrDBSite").html("<b>Site:</b> ");
 		if (data.checklist.asset.weB_DB_INSTANCE)
 			$("#checklistWebOrDBInstance").html("<b>Instance:</b> " + data.checklist.asset.weB_DB_INSTANCE);
+		else
+			$("#checklistWebOrDBInstance").html("<b>Instance:</b> ");
+		if (data.checklist.asset.targeT_COMMENT)
+			$("#checklistTargetComment").html("<b>Target Comment:</b> " + data.checklist.asset.targeT_COMMENT);
+		else
+			$("#checklistTargetComment").html("<b>Target Comment:</b> ");
 
 		$("#checklistSTIGTitle").html("<b>Title:</b> " + data.checklist.stigs.iSTIG.stiG_INFO.sI_DATA[7].siD_DATA);
 		$("#checklistSTIGReleaseInfo").html("<b>Release:</b> " + data.checklist.stigs.iSTIG.stiG_INFO.sI_DATA[6].siD_DATA);
@@ -2496,21 +2705,21 @@ async function getSystemChecklistReport() {
 				"severityOverride": strSeverityOverride, "severityJustification": strSeverityJustification
 			}).draw();
 		}
-		$.unblockUI();
+		hideLoading();
 	} else {
-		$.unblockUI();
+		hideLoading();
 		swal("There was a problem generating your report. Please contact your Application Administrator.", "Click OK to continue!", "error");
 	}
 }
 async function getControlsReport() {
 	var pii = $('#checklistPrivacyFilter')[0].checked;
-	$.blockUI({ message: "Generating the Controls Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Controls Report...please wait");
 	var table = $('#tblReportControls').DataTable();
 	table.clear().draw();
 	table.ajax.url(controlAPI + "?pii=" + pii + "&impactlevel=" + $('#checklistImpactFilter').val()).load(finalizeLoadingTable);	
 }
 async function finalizeLoadingTable() {
-	$.unblockUI();
+	hideLoading();
 }
 async function getHostVulnerabilityReport() {
 	var id = $("#checklistSystemFilter").val();
@@ -2526,7 +2735,7 @@ async function getHostVulnerabilityReport() {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Host Vulnerability Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Host Vulnerability Report...please wait");
 	var url = reportAPI + "system/" + id + "/vulnid/" + vulnid;
 	let response = await fetch(url, {headers: {
 			'Authorization': 'Bearer ' + keycloak.token
@@ -2572,9 +2781,9 @@ async function getHostVulnerabilityReport() {
 				"severityJustification": strSeverityJustification
 			}).draw();
 		}
-		$.unblockUI();
+		hideLoading();
 	} else {
-		$.unblockUI();
+		hideLoading();
 		swal("There was a problem generating your report. Please contact your Application Administrator.", "Click OK to continue!", "error");
 	}
 }
@@ -2602,7 +2811,7 @@ async function getVulnerabilityStatusSeverityReport() {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Vulnerability Status and Severity Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Vulnerability Status and Severity Report...please wait");
 	var table = $('#tblReportVulnerabilityStatusSeverity').DataTable();
 	table.clear().draw();
 	table.ajax.url(reportAPI + "system/" + id + "/?naf=" +bNaF + "&open=" + bOpen+ "&na=" + bNA+ "&nr=" +bNR + "&cat1=" +bCat1 + "&cat2=" +bCat2 + "&cat3=" + bCat3).load(finalizeLoadingTable);
@@ -2615,7 +2824,7 @@ async function getVulnerabilityOverrideReport() {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Vulnerability Override Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Vulnerability Override Report...please wait");
 	var table = $('#tblReportVulnerabilityOverride').DataTable();
 	table.clear().draw();
 	table.ajax.url(reportAPI + "system/" + id + "/override/").load(finalizeLoadingTable);
@@ -2628,7 +2837,7 @@ async function getVulnerabilityMissingDataReport() {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Vulnerability Missing Data...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Vulnerability Missing Data...please wait");
 	var table = $('#tblReportVulnerabilityMissingData').DataTable();
 	table.clear().draw();
 	table.ajax.url(reportAPI + "system/" + id + "/missingdata/").load(finalizeLoadingTable);
@@ -2652,7 +2861,7 @@ async function getChecklistActivity() {
 		swal("Please choose a system package for the report.", "Click OK to continue!", "error");
 		return;
 	}
-	$.blockUI({ message: "Generating the Checklist Activity Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Checklist Activity Report...please wait");
 	var table = $('#tblReportChecklistActivity').DataTable();
 	table.clear().draw();
 	table.ajax.url(readAPI + "systems/" + encodeURIComponent(id) + "/").load(finalizeLoadingTable);
@@ -2671,7 +2880,7 @@ async function getRMFControlForHostReport() {
 		return;
 	} 
 
-	$.blockUI({ message: "Updating the Hosts for Control listing...this may take a minute" , css: { padding: '15px'} }); 
+	showLoading("Updating the Hosts for Control listing...this may take a minute");
 	var url = complianceAPI + "system/" + encodeURIComponent(id) + "/?pii=true&filter=high&majorcontrol=" + control;
 
 	let response = await fetch(url, {headers: {
@@ -2708,7 +2917,7 @@ async function getRMFControlForHostReport() {
 	else { 
 		swal("Error Generating Hosts for Control", "There was a problem generating the compliance for that system. Make sure the checklists are valid.", "error");
 	}
-	$.unblockUI();
+	hideLoading();
 }
 async function reloadNessusPatchData() {
 	swal({
@@ -2727,7 +2936,7 @@ async function reloadNessusPatchData() {
 					request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
 				},
 				success: function(data){
-					swal("Your Refresh of Nessus Patch Data was initiated. Please give time for the old data to be removed and new data generated.", "Click OK to continue!", "success");
+					toastr.success("Your Refresh of Nessus Patch Data was initiated. Please give time for the old data to be removed and new data generated.");
 				},
 				error : function(data){
 					swal("There was a Problem. Your Nessus ACAS Patch data was not refreshed successfully! Please check with the Application Admin.", "Click OK to continue!", "error");
@@ -2756,7 +2965,7 @@ async function reloadVulnerabilityData() {
 					request.setRequestHeader("Authorization", 'Bearer ' + keycloak.token);
 				},
 				success: function(data){
-					swal("Your Refresh of Vulnerability Data was initiated. Please give time for the old data to be removed and new data generated.", "Click OK to continue!", "success");
+					toastr.success("Your Refresh of Vulnerability Data was initiated. Please give time for the old data to be removed and new data generated.");
 				},
 				error : function(data){
 					swal("There was a Problem. Your Vulnerability data was not refreshed successfully! Please check with the Application Admin.", "Click OK to continue!", "error");
@@ -2776,7 +2985,7 @@ async function getChecklistUpgrades () {
 		return;
 	}
 
-	$.blockUI({ message: "Generating the Checklist Upgrade Report...please wait" , css: { padding: '15px'} }); 
+	showLoading("Generating the Checklist Upgrade Report...please wait");
 	var url = readAPI + "systems/" + encodeURIComponent(id) + "/";
 	let response = await fetch(url, {headers: {
 			'Authorization': 'Bearer ' + keycloak.token
@@ -2797,14 +3006,14 @@ async function getChecklistUpgrades () {
 				}).draw();
 			}
 		}
-		$.unblockUI();
+		hideLoading();
 	} else {
-		$.unblockUI();
+		hideLoading();
 		swal("There was a problem generating your report. Please contact your Application Administrator.", "Click OK to continue!", "error");
 	}
 }
 async function getAuditRecords() {
-	$.blockUI({ message: "Generating the Audit Listing...please wait", css: { padding: '15px'} }); 
+	showLoading("Generating the Audit Listing...please wait");
 	var table = $('#tblAuditRecords').DataTable();
 	table.clear().draw();
 	table.ajax.url(auditAPI).load(finalizeLoadingTable);
@@ -2826,7 +3035,7 @@ async function getChecklistSystemsForComplianceFilter(id) {
 async function getComplianceBySystem() {
 	var system = $("#checklistSystemFilter").val();
 	if (system && system.length > 0 && system != "All") {
-		$.blockUI({ message: "Updating the compliance listing...this may take a minute" , css: { padding: '15px'} }); 
+		showLoading("Updating the compliance listing...this may take a minute");
 		var pii = $('#checklistPrivacyFilter')[0].checked;
 		var url = complianceAPI + "system/" + encodeURIComponent(system) + "/?pii=" + pii + "&filter=" + $('#checklistImpactFilter').val();
 		let response = await fetch(url, {headers: {
@@ -2834,7 +3043,7 @@ async function getComplianceBySystem() {
 		}});
 		if (response.ok) {
 			var data = await response.json()
-			if (data.result.length > 0) {
+			if (data.length > 0) {
 				var table = $('#tblCompliance').DataTable();
 				table.clear().draw();
 				var checklists = '';
@@ -2844,7 +3053,7 @@ async function getComplianceBySystem() {
 				var complianceSummary = "";
 				var overallStatus = "";
 				var statusName = "";
-				for (const item of data.result) {
+				for (const item of data) {
 					recordNum++;
 					checklists = '';
 					overallStatus = '';
@@ -2864,7 +3073,7 @@ async function getComplianceBySystem() {
 							checklists += '<a href="/single-checklist.html?id=';
 							checklists += record.artifactId + '&ctrl=' + item.control + '" title="View the Checklist Details" target="' + record.artifactId + '">'; 
 							checklists += '<span class="' + getComplianceTextClassName(record.status) + '">' + record.title + '</span></a>';
-							overallStatus = '<span class="' + getComplianceTextClassName(record.status) + '">' + getStatusName(record.status); + '</span></a>';
+							overallStatus = '<span class="' + getComplianceTextClassName(record.status) + '">' + getStatusName(record.status) + '</span>';
 							table.row.add( [recordNum, item.control, item.title, checklists, overallStatus] ).draw();
 						}
 					} else {
@@ -2883,7 +3092,7 @@ async function getComplianceBySystem() {
 		else {
 			swal("Error Generating Compliance", "There was a problem generating the compliance for that system. Make sure the checklists are valid.", "error");
 		}
-		$.unblockUI();
+		hideLoading();
 	}
 	else {
 		swal("Choose a System", "You must first choose a system to generate a Compliance Report.", "info");
@@ -2893,7 +3102,7 @@ async function getComplianceBySystem() {
 async function getComplianceBySystemExport() {
 	var system = $("#checklistSystemFilter").val();
 	if (system && system.length > 0) {
-		$.blockUI({ message: "Generating the compliance export...this may take a minute" , css: { padding: '15px'} }); 
+		showLoading("Generating the compliance export...this may take a minute");
 		var pii = $('#checklistPrivacyFilter')[0].checked;
 		var url = complianceAPI + "system/" + encodeURIComponent(system) + "/export/?pii=" + pii + "&filter=" + $('#checklistImpactFilter').val();
 
@@ -2903,30 +3112,18 @@ async function getComplianceBySystemExport() {
 		request.responseType = 'blob';	
 		request.onload = function(e) {
 			if (this.status === 200) {
-				var blob = this.response;
-				if(window.navigator.msSaveOrOpenBlob) {
-					window.navigator.msSaveBlob(blob, fileName);
-				}
-				else{
-					var downloadLink = window.document.createElement('a');
-					var contentTypeHeader = request.getResponseHeader("Content-Type");
-					var strDate = "";
-					var d = new Date();
-					strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
-					downloadLink.href = window.URL.createObjectURL(new Blob([blob], { type: contentTypeHeader }));
-	
-					downloadLink.download = $.trim($("#checklistSystemFilter option:selected").text().replace(" ", "-")) + "-Compliance-" + strDate + ".xlsx";
-					document.body.appendChild(downloadLink);
-					downloadLink.click();
-					document.body.removeChild(downloadLink);
-				}
+				var d = new Date();
+				var strDate = d.getFullYear().toString() + "-" + (d.getMonth()+1).toString() + "-" + d.getDate().toString() + "-" + d.getHours().toString() + "-" + d.getMinutes().toString() + "-" + d.getSeconds().toString();
+				var filename = $.trim($("#checklistSystemFilter option:selected").text().replace(" ", "-")) + "-Compliance-" + strDate + ".xlsx";
+				startFileDownload(this.response, filename, request.getResponseHeader("Content-Type"));
 			} else {
-				alert("There was a problem exporting your report.")
-				$.unblockUI();		
+				toastr.error("The download could not be completed. Please try again.");
 			}
 		};
+		hideLoadingWhenRequestEnds(request);
 		request.send();
-		$.unblockUI();
+	} else {
+		toastr.error("Please choose a system package before exporting.");
 	}
 }
 
@@ -3070,7 +3267,8 @@ function canDelete() {
 }
 function verifyDownloadSingleChecklist() {
 	if (canDownload()) {
-		$("#btnDownloadChecklist").show();
+		$("#btnDownloadChecklistCKL").show();
+		$("#btnDownloadChecklistCKLB").show();
 		$("#btnExportChecklist").show();
 		$("#btnDownloadChartSeverity").show();
 		$("#btnDownloadChartCategory").show();

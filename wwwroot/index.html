@@ -15,38 +15,38 @@
 	<meta name="referrer" content="origin">
 
 	<!-- Favicon -->
-	<link rel="shortcut icon" href="assets/images/favicon.ico">
-	<link rel="apple-touch-icon" sizes="57x57" href="assets/favicons/apple-icon-57x57.png">
-	<link rel="apple-touch-icon" sizes="60x60" href="assets/favicons/apple-icon-60x60.png">
-	<link rel="apple-touch-icon" sizes="72x72" href="assets/favicons/apple-icon-72x72.png">
-	<link rel="apple-touch-icon" sizes="76x76" href="assets/favicons/apple-icon-76x76.png">
-	<link rel="apple-touch-icon" sizes="114x114" href="assets/favicons/apple-icon-114x114.png">
-	<link rel="apple-touch-icon" sizes="120x120" href="assets/favicons/apple-icon-120x120.png">
-	<link rel="apple-touch-icon" sizes="144x144" href="assets/favicons/apple-icon-144x144.png">
-	<link rel="apple-touch-icon" sizes="152x152" href="assets/favicons/apple-icon-152x152.png">
-	<link rel="apple-touch-icon" sizes="180x180" href="assets/favicons/apple-icon-180x180.png">
-	<link rel="icon" type="image/png" sizes="192x192" href="assets/favicons/android-icon-192x192.png">
-	<link rel="icon" type="image/png" sizes="32x32" href="assets/favicons/favicon-32x32.png">
-	<link rel="icon" type="image/png" sizes="96x96" href="assets/favicons/favicon-96x96.png">
-	<link rel="icon" type="image/png" sizes="16x16" href="assets/favicons/favicon-16x16.png">
-	<link rel="manifest" href="assets/favicons/manifest.json">
+	<link rel="shortcut icon" href="/assets/images/favicon.ico">
+	<link rel="apple-touch-icon" sizes="57x57" href="/assets/favicons/apple-icon-57x57.png">
+	<link rel="apple-touch-icon" sizes="60x60" href="/assets/favicons/apple-icon-60x60.png">
+	<link rel="apple-touch-icon" sizes="72x72" href="/assets/favicons/apple-icon-72x72.png">
+	<link rel="apple-touch-icon" sizes="76x76" href="/assets/favicons/apple-icon-76x76.png">
+	<link rel="apple-touch-icon" sizes="114x114" href="/assets/favicons/apple-icon-114x114.png">
+	<link rel="apple-touch-icon" sizes="120x120" href="/assets/favicons/apple-icon-120x120.png">
+	<link rel="apple-touch-icon" sizes="144x144" href="/assets/favicons/apple-icon-144x144.png">
+	<link rel="apple-touch-icon" sizes="152x152" href="/assets/favicons/apple-icon-152x152.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/favicons/apple-icon-180x180.png">
+	<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicons/android-icon-192x192.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicons/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicons/favicon-96x96.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicons/favicon-16x16.png">
+	<link rel="manifest" href="/assets/favicons/manifest.json">
 	<meta name="msapplication-TileColor" content="#ffffff">
 	<meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
 	<meta name="theme-color" content="#ffffff">
 
-	<!-- Bootstrap CSS -->
-	<link href="assets/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-
 	<!-- Font Awesome CSS -->
-	<link href="assets/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
 
 	<!-- Custom CSS -->
-	<link href="assets/css/style.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/css/style.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/css/tabler.min.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/plugins/toastr/toastr.min.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/css/openrmf-ui.css" rel="stylesheet" type="text/css" />
 
 	<!-- BEGIN CSS for this page -->
-	<link rel="stylesheet" type="text/css" href="/assets/css/dataTables.bootstrap4.min.css" />
-	<link href="assets/css/pricing-tables.css" rel="stylesheet" type="text/css" />
-	<link href="assets/plugins/sweetalert/sweetalert.css" rel="stylesheet" type="text/css" />
+	<link rel="stylesheet" type="text/css" href="/assets/css/dataTables.bootstrap5.min.css" />
+	<link href="/assets/css/pricing-tables.css" rel="stylesheet" type="text/css" />
+	<link href="/assets/plugins/sweetalert/sweetalert.css" rel="stylesheet" type="text/css" />
 	<style>
 		td.details-control {
 			background: url('assets/plugins/datatables/img/details_open.png') no-repeat center center;
@@ -62,8 +62,8 @@
 
 <body class="adminbody">
 
-	<script src="assets/js/keycloak.min.js"></script>
-	<script src="./js/auth.js"></script>
+	<script src="/assets/js/keycloak.min.js"></script>
+	<script src="/js/auth.js"></script>
 
 	<div id="main" style="display: none;">
 
@@ -129,7 +129,7 @@
 							<div class="card-box noradius noborder bg-warning">
 								<i class="fa fa-code float-right text-white"></i>
 								<h6 class="text-white text-uppercase m-b-20">Version</h6>
-								<h1 class="m-b-20 text-white">1.14.01</h1>
+								<h1 class="m-b-20 text-white">1.15</h1>
 								<span class="text-white">OpenRMF<sup>&reg;</sup> OSS</span>
 							</div>
 						</div>
@@ -155,7 +155,7 @@
 								<div class="card-body">
 									<div class="small">Choose a System Package to display its ACAS Scan Item Dashboard
 									</div>
-									<select class="form-control" style="width: 50%;" id="checklistACASSystem"
+									<select class="form-select" style="width: 50%;" id="checklistACASSystem"
 										onchange="getSystemACASItemsForDashboard();">
 										<option value="">[Choose a System Package ]</option>
 									</select>
@@ -219,7 +219,7 @@
 								</div>
 								<div class="card-body">
 									<div class="small">Choose a System Package to display its Open Item Dashboard</div>
-									<select class="form-control" style="width: 50%;" id="checklistSystem"
+									<select class="form-select" style="width: 50%;" id="checklistSystem"
 										onchange="getSystemOpenItemsForDashboard();">
 										<option value="">[Choose a System Package ]</option>
 									</select>
@@ -282,14 +282,12 @@
 
 	<script src="/assets/js/modernizr.min.js"></script>
 	<script src="/assets/js/jquery.min.js"></script>
+	<script src="/assets/plugins/toastr/toastr.min.js"></script>
 	<script src="/assets/js/moment.min.js"></script>
-
-	<script src="/assets/js/popper.min.js"></script>
-	<script src="/assets/js/bootstrap.min.js"></script>
+	<script src="/assets/js/tabler.min.js"></script>
 
 	<script src="/assets/js/detect.js"></script>
 	<script src="/assets/js/fastclick.js"></script>
-	<script src="/assets/js/jquery.blockUI.js"></script>
 	<script src="/assets/js/jquery.nicescroll.js"></script>
 
 	<!-- App js -->
@@ -299,9 +297,8 @@
 	<script src="/assets/plugins/sweetalert/sweetalert.js"></script>
 
 	<script src="/js/moment.min.js"></script>
-	<script src="/js/openrmf.js"></script>
+	<script src="/js/openrmfoss.js"></script>
 	<script src="/js/apis.js"></script>
-	<script src="/js/jquery.blockUI.js"></script>
 
 	<!-- Counter-Up-->
 	<script src="/assets/plugins/waypoints/lib/jquery.waypoints.min.js"></script>
