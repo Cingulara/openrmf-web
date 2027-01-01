@@ -8,13 +8,13 @@ nav_order: 100
 
 The Upload page is available to users with the Administrator or Editor role assigned. There are three things you can do from this page.  
 
-1. You can upload a CKL checklist file made from the NIWC STIGViewer. The process of making a CKL is outlined in Tutela's [blog post here](https://medium.com/@dgould_43957/how-to-use-disa-stig-viewer-tool-907358d17cea). 
+1. You can upload a CKL or CKLB checklist file made from the STIG Viewer v2 or v3. The process of making a CKL/CKLB is outlined in Tutela's [blog post here](https://medium.com/@dgould_43957/how-to-use-disa-stig-viewer-tool-907358d17cea). 
 2. You also can upload a SCAP (DoD or Nessus SCAP) scan result in XCCDF XML format. 
 3. Or you can upload a CKL file as a User Template for others to start from and create their checklist for the appropriate system technology. 
 
 > Note: The Nessus Patch Management scan results file `*.nessus` is uploaded when you add or edit a System Package, not via the Upload page. 
 
-## Process of Uploading SCAP results (XCCDF format .xml) or CKL files (.ckl) in OpenRMF<sup>&reg;</sup> OSS
+## Process of Uploading SCAP results (XCCDF format .xml) or CKL or CKLB file in OpenRMF<sup>&reg;</sup> OSS
 * [DISA SCAP Scan Information](https://public.cyber.mil/stigs/scap/)
 * [Tennable's Nessus SCAP Scan Information](https://community.tenable.com/s/article/How-to-create-a-SCAP-scan)
 
@@ -30,11 +30,11 @@ The progress bar tracks the transfer; the final result appears after the server 
 
 If you upload an XCCDF XML SCAP scan result file (DISA or Nessus SCAP), that file is matched to internal System Package Templates from DISA's known good publicly available checklists. That checklist is filled in with `pass` or `fail` items from the SCAP scan accordingly. Any vulnerability item not found within the scan is kept as Not Reviewed. This new checklist file is then saved into the database and the scoring process kicks off for it. 
 
-> Note: _You must have a single checklist per CKL file_. The Java Viewer from DISA allows more than one, however this makes your Cybersecurity personnel's job harder to do. And it makes the issues harder to track. This tool looks for one checklist per CKL file if that is what you are uploading. And it will save you time from having to separate the checklists later when asked to do so by those very same Cybersecurity personnel!
+> Note: _You can use a single or combined CKL or CKLB checklist file now_. The STIG Viewers allow more than one checklist per file and we can pull those all out. However, this makes your Cybersecurity personnel's job harder to do. And it makes the issues harder to track. This tool turns those into one checklist per CKL or CKLB file if that is what you are uploading. And it will save you time from having to separate the checklists later when asked to do so by those very same Cybersecurity personnel!
 
 ![OpenRMF OSS Upload of Checklists](./assets/upload-checklist-xccdf.png)
 
-When you upload a new SCAP .xml result or CKL checklist to a system package, it compares the hostname, checklist type, "is web or database" as well as site and instance for the web or database to note uniqueness of a checklist. 
+When you upload a new SCAP .xml result or checklist to a system package, it compares the hostname, checklist type, "is web or database" as well as site and instance for the web or database to note uniqueness of a checklist. 
 
 If this is an update of an existing one, it will overwrite the checklist record and update the score and report databases accordingly. If this is a new checklist, it will create a record and then generate its score and reporting data accordingly.
 

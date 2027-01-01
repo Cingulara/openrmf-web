@@ -30,7 +30,7 @@ Some of the high level features are below:
 
 * 100% web based
 * 100% Open Source Software (OSS)
-* Upload a DISA Checklist CKL, DISA SCAP XCCDF format file or Nessus SCAP XCCDF format file easily to visualize your RMF process
+* Upload a DISA Checklist CKL/CKLB, DISA SCAP XCCDF format file or Nessus SCAP XCCDF format file easily to visualize your RMF process
 * Upload a .Nessus ACAS scan file to see Patch summary of Critical and High items
 * Automatically organizes your checklists by system
 * Single source of truth for your system checklists
@@ -49,7 +49,7 @@ Some of the high level features are below:
 * Containerized to run locally, in a container runtime, or in Kubernetes
 
 ## Why use OpenRMF<sup>&reg;</sup> OSS
-The current way to implement the Risk Management Framework for your DoD Authority to Operate is VERY manual and VERY, VERY slow. VERY slow.  It is driven by disparate pieces of a Java Viewer for checklists, massive amounts of MS Excel spreadsheets for viewing the checklists for management, MS Word documents, various PDF files, your own home grown applications to help automate pieces of this process, and more. Information is shared (hopefully!) via email and shared folders. And there is no one central place for developers, operations, management, and cybersecurity analysts to see the most up to date information that is needed to eventually submit to eMASS. 
+The current way to implement the Risk Management Framework for your DoD Authority to Operate is VERY manual and VERY, VERY slow. VERY slow.  It is driven by disparate pieces of a Java STIG Viewer or Electron STIG Viewer for checklists, massive amounts of MS Excel spreadsheets for viewing the checklists for management, MS Word documents, various PDF files, your own home grown applications to help automate pieces of this process, and more. Information is shared (hopefully!) via email and shared folders. And there is no one central place for developers, operations, management, and cybersecurity analysts to see the most up to date information that is needed to eventually submit to eMASS. 
 
 That changes with OpenRMF<sup>&reg;</sup> OSS!
 

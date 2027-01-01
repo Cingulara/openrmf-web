@@ -8,7 +8,7 @@ nav_order: 400
 
 Running a compliance report across all your checklists is a gigantic effort when done manually! If you do this across all Checklist files using the Java Viewer this can be quite time consuming. Or you have to keep track of the data in yet another media format such as MS Word or Excel. 
 
-When all your checklists are in OpenRMF<sup>&reg;</sup> OSS, you can run a compliance report against the impact level (Low, Moderate, High) as well as the inclusion of personally identifiable information (PII) for your system. Choose your system and the pertinent details and click the Generate button. In a matter of seconds you have a listing of compliance against all your checklists for the relevant NIST controls. 
+When all your checklists are in OpenRMF<sup>&reg;</sup> OSS, you can run a compliance report against the overall impact level (Low, Moderate, High) as well as the inclusion of personally identifiable information (PII) for your system. Choose your system package and the pertinent details and click the Generate button. In a matter of seconds you have a listing of compliance against all your checklists for the relevant NIST controls for the related technical and policy CCIs and controls required. 
 
 There is a summary presented that gives you an overall compliance by family. And below that there is a detailed view by control linked to the checklists. 
 

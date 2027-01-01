@@ -700,7 +700,7 @@ function updateSystem(systemGroupId){
 			processData: false,
 			contentType: false,			
 			success: function(data){
-				swal("Your System was updated successfully!", "Click OK to continue!", "success")
+				swal("Your System Package was updated successfully!", "Click OK to continue!", "success")
 				.then((value) => {
 					getSystemRecordBySession();
 					getSystemACASItemsForSystemPackageDashboardBySession();
@@ -708,7 +708,7 @@ function updateSystem(systemGroupId){
 				});
 			},
 			error : function(data){
-				swal("There was a Problem. Your System was not updated successfully. Please check with the Application Admin.", "Click OK to continue!", "error");
+				swal("There was a Problem. Your System Package was not updated successfully. Please check with the Application Admin.", "Click OK to continue!", "error");
 			}
 	});
 	return false;
